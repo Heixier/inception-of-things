@@ -9,20 +9,22 @@ Vagrant.configure("2") do |config|
   config.vm.box = "cloud-image/ubuntu-24.04"
   config.vm.box_version = "20260926.0.0"
   
-  config.vm.define "rsiah" do |rsiah|
-    rsiah.vm.hostname = "Server"
+  config.vm.define "rsiahS" do |rsiah|
+    rsiah.vm.hostname = "rsiahS"
     rsiah.vm.network "private_network", ip: "192.168.56.110"
     rsiah.vm.provider "virtualbox" do |v|
+      v.customize ["modifyvm", :id, "--name", "rsiahS"]
       v.cpus = 1
       v.memory = 1024
   end
 
-  config.vm.define "jolai" do |jolai|
-    jolai.vm.hostname = "ServerWorker"
+  config.vm.define "jolaiSW" do |jolai|
+    jolai.vm.hostname = "jolaiSW"
     jolai.vm.network "private_network", ip: "192.168.56.111"
     jolai.vm.provider "virtualbox" do |v|
-       v.cpus = 1
-       v.memory = 1024
+      v.customize ["modifyvm", :id, "--name", "jolaiSW"]
+      v.cpus = 1
+      v.memory = 1024
   end
 end
 
