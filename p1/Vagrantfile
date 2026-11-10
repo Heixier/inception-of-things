@@ -8,6 +8,7 @@
 Vagrant.configure("2") do |config|
   config.vm.box = "cloud-image/ubuntu-24.04"
   config.vm.box_version = "20260926.0.0"
+  config.vm.boot_timeout = 500
   
   config.vm.define "rsiahS" do |rsiah|
     rsiah.vm.hostname = "rsiahS"
@@ -16,6 +17,7 @@ Vagrant.configure("2") do |config|
       v.customize ["modifyvm", :id, "--name", "rsiahS"]
       v.cpus = 1
       v.memory = 1024
+    end
   end
 
   config.vm.define "jolaiSW" do |jolai|
@@ -25,6 +27,7 @@ Vagrant.configure("2") do |config|
       v.customize ["modifyvm", :id, "--name", "jolaiSW"]
       v.cpus = 1
       v.memory = 1024
+    end
   end
 end
 
