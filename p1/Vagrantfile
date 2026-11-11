@@ -13,20 +13,28 @@ Vagrant.configure("2") do |config|
   config.vm.define "rsiahS" do |rsiah|
     rsiah.vm.hostname = "rsiahS"
     rsiah.vm.network "private_network", ip: "192.168.56.110"
+    rsiah.vm.network "forwarded_port", guest: 22, host: 4242
     rsiah.vm.provider "virtualbox" do |v|
       v.customize ["modifyvm", :id, "--name", "rsiahS"]
       v.cpus = 1
       v.memory = 1024
+    rsiah.vm.provision "shell",
+      path: "./scripts/install_kubectl.sh",
+      args: ["server"]
     end
   end
 
   config.vm.define "jolaiSW" do |jolai|
     jolai.vm.hostname = "jolaiSW"
     jolai.vm.network "private_network", ip: "192.168.56.111"
+    jolai.vm.network "forwarded_port", guest: 22, host: 4343
     jolai.vm.provider "virtualbox" do |v|
       v.customize ["modifyvm", :id, "--name", "jolaiSW"]
       v.cpus = 1
       v.memory = 1024
+    jolai.vm.provision "shell",
+      path: "./scripts/install_kubectl.sh",
+      args: ["agent"]
     end
   end
 end
