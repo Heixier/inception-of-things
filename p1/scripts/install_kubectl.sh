@@ -1,9 +1,13 @@
 #!/bin/bash
 
+get_dependencies () {
+	sudo apt install -y curl
+}
+
 install () {
 	case "$1" in
 		server)
-			curl -sfL https://get.k3s.io | K3S_TOKEN=42 bash -
+			curl -sfL https://get.k3s.io | K3S_TOKEN=42 INSTALL_K3S_EXEC="server --node-ip=192.168.56.111 --flannel-iface=eth1" bash -
 			return 0
 			;;
 		agent)
@@ -17,6 +21,11 @@ install () {
 }
 
 main () {
+	if ! get_dependencies; then
+		printf "Failed to install dependencies!\n"
+		return 1
+	fi
+
 	if [[ $# -eq 1 ]]; then
 		if install "$1"; then
 			exit 0
