@@ -9,12 +9,11 @@ install () {
 
 	case "$1" in
 		server)
-			interface="$(ip -br a | awk '/192.168.56.110/ { print $1 }')"		
-			curl -sfL https://get.k3s.io | K3S_TOKEN=42 INSTALL_K3S_EXEC="server --node-ip=192.168.56.111 --flannel-iface=$interface" bash -
+			curl -sfL https://get.k3s.io | K3S_TOKEN=42 INSTALL_K3S_EXEC="server --node-ip=192.168.56.110" bash -
 			return 0
 			;;
 		agent)
-			curl -sfL https://get.k3s.io | K3S_URL=https://192.168.56.110:6443 K3S_TOKEN=42 bash -
+			curl -sfL https://get.k3s.io | K3S_URL=https://192.168.56.110:6443 K3S_TOKEN=42 INSTALL_K3S_EXEC="--node-ip=192.168.56.111" bash -
 			return 0
 			;;
 		*)
@@ -39,3 +38,7 @@ main () {
 }
 
 main "$@"
+
+touch /tmp/log
+echo "Script run at $(date)" >> /tmp/log
+

@@ -18,10 +18,10 @@ Vagrant.configure("2") do |config|
       v.customize ["modifyvm", :id, "--name", "rsiahS"]
       v.cpus = 2
       v.memory = 2048
+    end
     server.vm.provision "shell",
       path: "./scripts/install_kubectl.sh",
       args: ["server"]
-    end
   end
 
   config.vm.define "jolaiSW" do |worker|
@@ -32,10 +32,10 @@ Vagrant.configure("2") do |config|
       v.customize ["modifyvm", :id, "--name", "jolaiSW"]
       v.cpus = 2
       v.memory = 2048
+    end
     worker.vm.provision "shell",
       path: "./scripts/install_kubectl.sh",
       args: ["agent"]
-    end
   end
 end
 
