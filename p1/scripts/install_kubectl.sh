@@ -5,9 +5,12 @@ get_dependencies () {
 }
 
 install () {
+	local interface
+
 	case "$1" in
 		server)
-			curl -sfL https://get.k3s.io | K3S_TOKEN=42 INSTALL_K3S_EXEC="server --node-ip=192.168.56.111 --flannel-iface=eth1" bash -
+			interface="$(ip -br a | awk '/192.168.56.110/ { print $1 }')"		
+			curl -sfL https://get.k3s.io | K3S_TOKEN=42 INSTALL_K3S_EXEC="server --node-ip=192.168.56.111 --flannel-iface=$interface" bash -
 			return 0
 			;;
 		agent)

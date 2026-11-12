@@ -6,17 +6,18 @@
 # backwards compatibility). Please don't change it unless you know what
 # you're doing.
 Vagrant.configure("2") do |config|
-  config.vm.box = "debian/trixie64"
-  config.vm.box_version = "13.20260519.1"
+  config.vm.box = "cloud-image/debian-13"
+  config.vm.box_version = "20260914.2601.0"
   config.vm.boot_timeout = 500
   
   config.vm.define "rsiahS" do |server|
     server.vm.hostname = "rsiahS"
     server.vm.network "private_network", ip: "192.168.56.110"
     server.vm.network "forwarded_port", guest: 22, host: 4242
-    server.vm.provider "libvirt" do |lv|
-      lv.memory = 2048
-      lv.cpus = 2 
+    server.vm.provider "virtualbox" do |v|
+      v.customize ["modifyvm", :id, "--name", "rsiahS"]
+      v.cpus = 2
+      v.memory = 2048
     server.vm.provision "shell",
       path: "./scripts/install_kubectl.sh",
       args: ["server"]
@@ -27,9 +28,10 @@ Vagrant.configure("2") do |config|
     worker.vm.hostname = "jolaiSW"
     worker.vm.network "private_network", ip: "192.168.56.111"
     worker.vm.network "forwarded_port", guest: 22, host: 4343
-    worker.vm.provider "libvirt" do |lv|
-      lv.memory = 1024
-      lv.cpus = 1 
+    worker.vm.provider "virtualbox" do |v|
+      v.customize ["modifyvm", :id, "--name", "jolaiSW"]
+      v.cpus = 2
+      v.memory = 2048
     worker.vm.provision "shell",
       path: "./scripts/install_kubectl.sh",
       args: ["agent"]
