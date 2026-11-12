@@ -39,6 +39,3 @@ main () {
 
 main "$@"
 
-touch /tmp/log
-echo "Script run at $(date)" >> /tmp/log
-
