@@ -1,6 +1,6 @@
 ---
 
-- name: Configure Debian machines for IoT
+- name: Initialise Debian machine for IoT
   hosts: all
   become: true
   roles:

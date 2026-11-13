@@ -19,9 +19,11 @@ Vagrant.configure("2") do |config|
       v.cpus = 2
       v.memory = 2048
     end
-    server.vm.provision "ansible",
-      path: "./scripts/playbook.yml",
-      args: ["server"]
+    server.vm.provision "ansible" do |ansible|
+      ansible.playbook = "./scripts/site.yml"
+      ansible.tags = ["server"]
+      ansible.config_file = "./scripts/ansible.cfg"
+    end
   end
 
   config.vm.define "jolaiSW" do |worker|
@@ -33,9 +35,11 @@ Vagrant.configure("2") do |config|
       v.cpus = 1
       v.memory = 1024
     end
-    worker.vm.provision "ansible",
-      path: "./scripts/playbook.yml",
-      args: ["agent"]
+    worker.vm.provision "ansible" do |ansible|
+      ansible.playbook = "./scripts/site.yml"
+      ansible.tags = ["agent"]
+      ansible.config_file = "./scripts/ansible.cfg"
+    end
   end
 end
 
