@@ -1,5 +1,8 @@
 ---
-
 - name: Install k3s for server
   ansible.builtin.shell: >-
-
+    curl -sfL https://get.k3s.io | 
+    K3S_TOKEN={{ g_k3s_token }} INSTALL_K3S_EXEC="server 
+    --node-ip={{ server_ip }}
+    --https-listen-port={{ server_port }}" 
+    bash -

@@ -10,4 +10,3 @@
     name: vagrant
     shell: /bin/bash
     state: present
-

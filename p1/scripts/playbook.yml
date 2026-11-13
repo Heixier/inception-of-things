@@ -5,14 +5,14 @@
   become: true
   roles:
     - name: common
-    - role: common
-    - tags: ['always']
+      role: common
+      tags: ['always']
 
     - name: server
-    - role: server
-    - tags: ['server']
+      role: server
+      tags: ['server']
 
     - name: agent
-    - role: agent
-    - tags: ['agent']
+      role: agent
+      tags: ['agent']
 
