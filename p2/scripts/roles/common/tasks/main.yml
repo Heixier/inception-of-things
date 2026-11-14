@@ -1,0 +1,12 @@
+---
+
+- name: Ensure curl is installed
+  ansible.builtin.apt:
+    name: curl
+    state: present
+
+- name: Ensure default shell is bash
+  ansible.builtin.user:
+    name: vagrant
+    shell: /bin/bash
+    state: present

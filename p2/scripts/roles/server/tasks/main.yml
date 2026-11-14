@@ -1,0 +1,27 @@
+---
+- name: Install k3s for server
+  ansible.builtin.shell: >-
+    curl -sfL https://get.k3s.io | 
+    K3S_TOKEN={{ g_k3s_token }} INSTALL_K3S_EXEC="server 
+    --disable=traefik
+    --node-ip={{ server_ip }}
+    --https-listen-port={{ server_port }}" 
+    bash -
+
+- name: Create app 1
+  ansible.builtin.shell: sudo kubectl create deployment app-one --image=nginx --port=80
+  
+- name: Create app 2
+  ansible.builtin.shell: sudo kubectl create deployment app-two --image=nginx --port=80 --replicas=3
+  
+- name: Create app 3
+  ansible.builtin.shell: sudo kubectl create deployment app-three --image=nginx --port=80
+  
+- name: Create service for app 1
+  ansible.builtin.shell: sudo kubectl create service clusterip app-one --tcp=80:80
+  
+- name: Create service for app 2
+  ansible.builtin.shell: sudo kubectl create service clusterip app-two --tcp=80:80
+  
+- name: Create service for app 3
+  ansible.builtin.shell: sudo kubectl create service clusterip app-three --tcp=80:80

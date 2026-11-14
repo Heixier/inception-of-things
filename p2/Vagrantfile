@@ -1,0 +1,31 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# All Vagrant configuration is done below. The "2" in Vagrant.configure
+# configures the configuration version (we support older styles for
+# backwards compatibility). Please don't change it unless you know what
+# you're doing.
+Vagrant.configure("2") do |config|
+  config.vm.box = "cloud-image/debian-13"
+  config.vm.box_version = "20260914.2601.0"
+  config.vm.boot_timeout = 500
+  
+  config.vm.define "rsiahS" do |server|
+    server.vm.hostname = "rsiahS"
+    server.vm.network "private_network", ip: "192.168.56.110"
+    server.vm.network "forwarded_port", guest: 22, host: 4242
+    server.vm.provider "virtualbox" do |v|
+      v.name = "rsiahS"
+      v.cpus = 2
+      v.memory = 2048
+    end
+    server.vm.provision "ansible" do |ansible|
+      ansible.playbook = "./scripts/site.yml"
+      ansible.tags = ["server"]
+      ansible.config_file = "./scripts/ansible.cfg"
+    end
+    server.vm.provision "shell",
+      inline: "sudo kubectl get all"
+  end
+end
+
