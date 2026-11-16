@@ -333,5 +333,5 @@
                       name: homepage
                       port:
                         number: 3000
-   wait: true
+    wait: true
   become: true
