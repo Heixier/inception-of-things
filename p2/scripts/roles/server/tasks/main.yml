@@ -321,16 +321,17 @@
           gethomepage.dev/group: Cluster Management
           gethomepage.dev/icon: homepage.png
           gethomepage.dev/name: homepage
-    spec:
-      rules:
-        - host: "app2.com"
-          http:
-            paths:
-              - path: "/"
-                pathType: Prefix
-                backend:
-                  service:
-                    name: homepage
-                    port:
-                      number: 3000
-
+      spec:
+        rules:
+          - host: "app2.com"
+            http:
+              paths:
+                - path: "/"
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: homepage
+                      port:
+                        number: 3000
+   wait: true
+  become: true
