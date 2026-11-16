@@ -2,11 +2,16 @@
 
 - name: Ensure curl is installed
   ansible.builtin.apt:
-    name: curl
+    name: "{{ item }}"
     state: present
+  loop:
+    - curl
+    - python3-kubernetes
+  become: true
 
 - name: Ensure default shell is bash
   ansible.builtin.user:
     name: vagrant
     shell: /bin/bash
     state: present
+  become: true

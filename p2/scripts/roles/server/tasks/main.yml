@@ -7,21 +7,40 @@
     --node-ip={{ server_ip }}
     --https-listen-port={{ server_port }}" 
     bash -
+  become: true
 
-- name: Create app 1
-  ansible.builtin.shell: sudo kubectl create deployment app-one --image=nginx --port=80
-  
-- name: Create app 2
-  ansible.builtin.shell: sudo kubectl create deployment app-two --image=nginx --port=80 --replicas=3
-  
-- name: Create app 3
-  ansible.builtin.shell: sudo kubectl create deployment app-three --image=nginx --port=80
-  
-- name: Create service for app 1
-  ansible.builtin.shell: sudo kubectl create service clusterip app-one --tcp=80:80
-  
-- name: Create service for app 2
-  ansible.builtin.shell: sudo kubectl create service clusterip app-two --tcp=80:80
-  
-- name: Create service for app 3
-  ansible.builtin.shell: sudo kubectl create service clusterip app-three --tcp=80:80
+- name: Create p2 namespace
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    name: p2
+    api_version: v1
+    kind: Namespace
+    state: present
+  become: true
+
+- name: Deploy test homepage 
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: homepage
+        namespace: p2
+      spec:
+        selector:
+          matchLabels:
+            app: homepage
+        replicas: 2
+        template:
+          metadata:
+            labels:
+              app: homepage
+          spec:
+            containers:
+              - name: homepage
+                image: gethomepage/homepage
+                ports:
+                  - containerPort: 4000
+  become: true

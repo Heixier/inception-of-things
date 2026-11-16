@@ -2,7 +2,6 @@
 
 - name: Initialise Debian machine for IoT
   hosts: all
-  become: true
   roles:
     - name: common
       role: common
