@@ -25,6 +25,9 @@ Vagrant.configure("2") do |config|
       ansible.config_file = "./scripts/ansible.cfg"
       ansible.verbose = true
     end
+#    server.vm.provision "file",
+#      source: "./confs/k3s-traefik-config.yaml",
+#      destination: "/var/lib/rancher/k3s/server/manifests/k3s-traefik-config.yaml"
     server.vm.provision "shell",
       inline: "sudo kubectl get all"
   end
