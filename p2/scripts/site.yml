@@ -11,6 +11,10 @@
       role: server
       tags: ['always']
 
+    - name: ingress
+      role: ingress
+      tags: ['ingress', 'full']
+
     - name: app1
       role: app1
       tags: ['app1', 'full']
@@ -22,8 +26,4 @@
     - name: app3
       role: app3
       tags: ['app3', 'full']
-
-    - name: ingress
-      role: ingress
-      tags: ['ingress', 'full']
 
