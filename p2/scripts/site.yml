@@ -9,5 +9,21 @@
 
     - name: server
       role: server
-      tags: ['server']
+      tags: ['always']
+
+    - name: app1
+      role: app1
+      tags: ['app1', 'full']
+
+    - name: app2
+      role: app2
+      tags: ['app2', 'full']
+
+    - name: app3
+      role: app3
+      tags: ['app3', 'full']
+
+    - name: ingress
+      role: ingress
+      tags: ['ingress', 'full']
 

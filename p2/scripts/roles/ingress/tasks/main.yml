@@ -1,0 +1,8 @@
+---
+
+- name: Config Traefik
+  ansible.builtin.copy:
+    src: "/home/jolai/IoT/p2/confs/k3s-traefik-config.yaml"
+    dest: "/var/lib/rancher/k3s/server/manifests/k3s-traefik-config.yaml"
+  become: true
+
