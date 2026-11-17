@@ -1,2 +1,42 @@
 ---
 
+- name: Ensure p2 namespace is created
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    name: p2
+    api_version: v1
+    kind: Namespace
+    state: present
+    wait: true
+  become: true
+
+- name: Ensure Glances is deployed
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: glances
+        namespace: p2
+        labels:
+          app:
+            glances
+      spec:
+        replicas: 3
+        selector:
+          matchLabels:
+            app: glances
+        template:
+          metadata:
+            labels:
+              app: glances
+          spec:
+            containers:
+              - name: glances
+                image: nicolargo/glances
+                ports:
+                  - ContainerPort: 61208
+    wait: true
+  become: true
