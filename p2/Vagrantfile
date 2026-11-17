@@ -23,9 +23,8 @@ Vagrant.configure("2") do |config|
     end
     server.vm.provision "ansible" do |ansible|
       ansible.playbook = "./scripts/site.yml"
-      ansible.tags = ["ingress, app1"]
+      ansible.tags = ["app1"]
       ansible.config_file = "./scripts/ansible.cfg"
-      ansible.verbose = true
     end
     server.vm.provision "shell",
       inline: "sudo kubectl get all"
