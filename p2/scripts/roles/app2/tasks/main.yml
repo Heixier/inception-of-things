@@ -10,6 +10,27 @@
     wait: true
   become: true
 
+- name: Ensure Glances service is running
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: glances
+        namespace: p2
+      spec:
+        selector:
+          app.kubernetes.io/name: glances
+        ports:
+          - protocol: TCP
+            port: 61208
+            targetPort: http
+            name: http
+    wait: true
+  become: true
+
 - name: Ensure Glances is deployed
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
@@ -21,10 +42,12 @@
         name: glances
         namespace: p2
         labels:
-          app:
-            glances
+          app.kubernetes.io/name: glances
       spec:
-        replicas: 3
+        env:
+          - name: GLANCES_OPT
+            value: "-s"
+        replicas: 1 
         selector:
           matchLabels:
             app: glances
@@ -37,6 +60,34 @@
               - name: glances
                 image: nicolargo/glances
                 ports:
-                  - ContainerPort: 61208
+                  - containerPort: 61208
+    wait: true
+  become: true
+
+- name: Ensure Glances Ingress is configured
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: glances
+        namespace: p2
+        labels:
+          app.kubernetes.io/name: glances
+      spec:
+        ingressClassName: traefik
+        rules:
+          - host: "app2.com"
+            http:
+              paths:
+                - path: "/"
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: glances
+                      port:
+                        number: 61208
     wait: true
   become: true

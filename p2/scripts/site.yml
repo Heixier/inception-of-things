@@ -9,7 +9,7 @@
 
     - name: server
       role: server
-      tags: ['always']
+      tags: ['server', 'full']
 
     - name: ingress
       role: ingress
