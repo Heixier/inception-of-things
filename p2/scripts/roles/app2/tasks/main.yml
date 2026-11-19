@@ -44,9 +44,6 @@
         labels:
           app.kubernetes.io/name: glances
       spec:
-        env:
-          - name: GLANCES_OPT
-            value: "-s"
         replicas: 1 
         selector:
           matchLabels:
@@ -61,7 +58,10 @@
                 image: nicolargo/glances
                 ports:
                   - containerPort: 61208
-    wait: true
+                env:
+                  - name: GLANCES_OPT
+                    value: "-s"
+    wait  : true
   become: true
 
 - name: Ensure Glances Ingress is configured
