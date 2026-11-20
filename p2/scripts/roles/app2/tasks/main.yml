@@ -18,7 +18,7 @@
       apiVersion: v1
       kind: Service
       metadata:
-        app.kubernetes.io/name: glances
+        name: glances
         namespace: p2
       spec:
         selector:
