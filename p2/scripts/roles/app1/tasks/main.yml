@@ -1,6 +1,6 @@
 ---
 
-- name: Create p2 namespace
+- name: Ensure p2 namespace exists
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     name: p2
@@ -10,7 +10,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage ServiceAccount
+- name: Ensure Homepage ServiceAccount is created
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -27,7 +27,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage Secret
+- name: Ensure Homepage Secret object is configured
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -45,7 +45,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage ConfigMap
+- name: Ensure Homepage ConfigMap is set up
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -103,7 +103,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage ClusterRole 
+- name: Ensure Homepage ClusterRole is configured 
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -150,7 +150,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage ClusterNodeBinding
+- name: Ensure Homepage ClusterNodeBinding is configured
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -172,7 +172,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage Service
+- name: Ensure Homepage Service is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -197,7 +197,7 @@
     wait: true
   become: true
 
-- name: Ensure Homepage Deployment
+- name: Ensure Homepage Deployment is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -295,7 +295,7 @@
     wait_timeout: 300
   become: true
 
-- name: Ensure Homepage Ingress
+- name: Ensure Homepage Ingress object exists
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present

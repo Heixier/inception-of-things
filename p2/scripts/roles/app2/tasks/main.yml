@@ -64,8 +64,10 @@
                   - name: GLANCES_OPT
                     value: "-w"
                 resources:
-                  limits:
+                  requests:
                     memory: "256Mi"
+                  limits:
+                    memory: "500Mi"
     wait: true
   become: true
 
