@@ -47,17 +47,19 @@
         replicas: 1 
         selector:
           matchLabels:
-            app: glances
+            app.kubernetes.io/name: glances
         template:
           metadata:
             labels:
-              app: glances
+              app.kubernetes.io/name: glances
           spec:
             containers:
               - name: glances
                 image: nicolargo/glances
                 ports:
-                  - containerPort: 61208
+                  - name: http
+                    containerPort: 61208
+                    protocol: TCP
                 env:
                   - name: GLANCES_OPT
                     value: "-w"
