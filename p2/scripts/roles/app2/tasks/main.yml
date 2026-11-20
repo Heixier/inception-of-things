@@ -18,7 +18,7 @@
       apiVersion: v1
       kind: Service
       metadata:
-        name: glances
+        app.kubernetes.io/name: glances
         namespace: p2
       spec:
         selector:
@@ -60,8 +60,11 @@
                   - containerPort: 61208
                 env:
                   - name: GLANCES_OPT
-                    value: "-s"
-    wait  : true
+                    value: "-w"
+                resources:
+                  limits:
+                    memory: "256Mi"
+    wait: true
   become: true
 
 - name: Ensure Glances Ingress is configured
