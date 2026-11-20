@@ -255,8 +255,8 @@
                   httpGet:
                     path: /api/healthcheck
                     port: http
-                  initialDelaySeconds: 5
-                  periodSeconds: 15
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
                 volumeMounts:
                   - mountPath: /app/config/custom.js
                     name: homepage-config
