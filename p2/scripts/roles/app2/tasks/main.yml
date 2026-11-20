@@ -1,2 +1,65 @@
 ---
 
+- name: Ensure p2 namespace exists
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: v1
+      name: p2
+      kind: Namespace
+      state: present
+      wait: true
+    become: true
+
+- name: Ensure Glance service is created
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: glance
+        namespace: p2
+      spec:
+        selector:
+          app.kubernetes.io/name: glance
+        ports:
+          - protocol: TCP
+            port: 8080
+            targetPort: http
+            name: http
+      wait: true
+    become: true
+
+- name: Ensure Glance is deployed
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: glance
+        namespace: p2
+        labels:
+          app.kubernetes.io/name: glance
+      spec:
+        replicas: 3
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: glance
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: glance
+          spec:
+            containers:
+              ports:
+                - name: http
+                  containerPort: 8080
+                  protocol: TCP
+              
+
+                  NOT SET UP YET
