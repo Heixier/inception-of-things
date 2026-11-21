@@ -1,16 +1,6 @@
 ---
 
-- name: Create p2 namespace
-  kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
-    name: p2
-    api_version: v1
-    kind: Namespace
-    state: present
-    wait: true
-  become: true
-
-- name: Ensure Homepage ServiceAccount
+- name: Ensure Homepage ServiceAccount is created
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -19,15 +9,14 @@
       kind: ServiceAccount
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
       secrets:
         - name: homepage
     wait: true
-  become: true
 
-- name: Ensure Homepage Secret
+- name: Ensure Homepage Secret object is configured
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -37,15 +26,14 @@
       type: kubernetes.io/service-account-token
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
         annotations:
           kubernetes.io/service-account.name: homepage
     wait: true
-  become: true
 
-- name: Ensure Homepage ConfigMap
+- name: Ensure Homepage ConfigMap is set up
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -54,7 +42,7 @@
       kind: ConfigMap
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
       data:
@@ -101,9 +89,8 @@
                 target: _blank
           docker.yaml: ""
     wait: true
-  become: true
 
-- name: Ensure Homepage ClusterRole 
+- name: Ensure Homepage ClusterRole is configured 
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -148,9 +135,8 @@
             - get
             - list
     wait: true
-  become: true
 
-- name: Ensure Homepage ClusterNodeBinding
+- name: Ensure Homepage ClusterNodeBinding is configured
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -168,11 +154,10 @@
       subjects:
         - kind: ServiceAccount
           name: homepage
-          namespace: p2
+          namespace: default
     wait: true
-  become: true
 
-- name: Ensure Homepage Service
+- name: Ensure Homepage Service is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -181,7 +166,7 @@
       kind: Service
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
         annotations:
@@ -195,9 +180,8 @@
         selector:
           app.kubernetes.io/name: homepage
     wait: true
-  become: true
 
-- name: Ensure Homepage Deployment
+- name: Ensure Homepage Deployment is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -206,7 +190,7 @@
       kind: Deployment
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
       spec:
@@ -246,7 +230,7 @@
                       fieldRef:
                         fieldPath: status.podIP
                   - name: HOMEPAGE_ALLOWED_HOSTS
-                    value: "$(MY_POD_IP):3000,gethomepage.dev,app2.com" # See gethomepage.dev/installation/#homepage_allowed_hosts . Value before the comma is required for the k8s probe
+                    value: "$(MY_POD_IP):3000,gethomepage.dev,app1.com" # See gethomepage.dev/installation/#homepage_allowed_hosts . Value before the comma is required for the k8s probe
                 ports:
                   - name: http
                     containerPort: 3000
@@ -255,8 +239,8 @@
                   httpGet:
                     path: /api/healthcheck
                     port: http
-                  initialDelaySeconds: 5
-                  periodSeconds: 15
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
                 volumeMounts:
                   - mountPath: /app/config/custom.js
                     name: homepage-config
@@ -293,9 +277,8 @@
 
     wait: true
     wait_timeout: 300
-  become: true
 
-- name: Ensure Homepage Ingress
+- name: Ensure Homepage Ingress object exists
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -304,7 +287,7 @@
       kind: Ingress
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
         annotations:
@@ -316,7 +299,7 @@
       spec:
         ingressClassName: traefik
         rules:
-          - host: "app2.com"
+          - host: "app1.com"
             http:
               paths:
                 - path: "/"
@@ -327,5 +310,4 @@
                       port:
                         number: 3000
     wait: true
-  become: true
   

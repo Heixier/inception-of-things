@@ -9,11 +9,11 @@
 
     - name: server
       role: server
-      tags: ['always']
+      tags: ['server', 'full']
 
-    - name: ingress
-      role: ingress
-      tags: ['ingress', 'full']
+    - name: traefik
+      role: traefik
+      tags: ['traefik','https','full']
 
     - name: app1
       role: app1

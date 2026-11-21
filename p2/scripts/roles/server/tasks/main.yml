@@ -4,7 +4,9 @@
     curl -sfL https://get.k3s.io | 
     K3S_TOKEN={{ g_k3s_token }} INSTALL_K3S_EXEC="server 
     --node-ip={{ server_ip }}
-    --https-listen-port={{ server_port }}" 
+    --https-listen-port={{ server_port }}
+    --write-kubeconfig-mode 660
+    --write-kubeconfig-group {{ server_admin_group }}"
     bash -
   become: true
 

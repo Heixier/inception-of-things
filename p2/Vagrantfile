@@ -14,20 +14,18 @@ Vagrant.configure("2") do |config|
     server.vm.hostname = "rsiahS"
     server.vm.network "private_network", ip: "192.168.56.110"
     server.vm.network "forwarded_port", guest: 22, host: 4242
-    server.vm.network "forwarded_port", guest: 80, host: 8000
-    server.vm.network "forwarded_port", guest: 443, host: 8001
     server.vm.provider "virtualbox" do |v|
       v.name = "rsiahS"
-      v.cpus = 2
-      v.memory = 2048
+      v.cpus = 6
+      v.memory = 6144
     end
     server.vm.provision "ansible" do |ansible|
       ansible.playbook = "./scripts/site.yml"
-      ansible.tags = ["app1"]
+      ansible.tags = ["server","app1","app3"]
       ansible.config_file = "./scripts/ansible.cfg"
     end
     server.vm.provision "shell",
-      inline: "sudo kubectl get all"
+      inline: "kubectl get all"
   end
 end
 
