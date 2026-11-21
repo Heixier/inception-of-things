@@ -31,6 +31,8 @@
         namespace: default
       data:
         glance.yml: |
+          server:
+            proxied: true
           pages:
             - name: Home
               # Optionally, if you only have a single page you can hide the desktop navigation for a cleaner look
@@ -56,7 +58,6 @@
                         - url: https://samwho.dev/rss.xml
                         - url: https://ishadeed.com/feed.xml
                           title: Ahmad Shadeed
-                      timeout: 30s
 
                     - type: twitch-channels
                       channels:
@@ -66,7 +67,6 @@
                         - cohhcarnage
                         - christitustech
                         - EJ_SA
-                      timeout: 30s
 
                 - size: full
                   widgets:
@@ -74,7 +74,6 @@
                       widgets:
                         - type: hacker-news
                         - type: lobsters
-                      timeout: 30s
 
                     - type: videos
                       channels:
@@ -83,7 +82,6 @@
                         - UCsBjURrPoezykLs9EqgamOA # Fireship
                         - UCBJycsmduvYEL83R_U4JriQ # Marques Brownlee
                         - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
-                      timeout: 30s
 
                     - type: group
                       widgets:
@@ -93,7 +91,6 @@
                         - type: reddit
                           subreddit: selfhosted
                           show-thumbnails: true
-                      timeout: 30s
 
                 - size: small
                   widgets:
@@ -101,7 +98,6 @@
                       location: London, United Kingdom
                       units: metric # alternatively "imperial"
                       hour-format: 12h # alternatively "24h"
-                      timeout: 30s
                       # Optionally hide the location from being displayed in the widget
                       # hide-location: true
 
@@ -117,7 +113,6 @@
                           name: Apple
                         - symbol: MSFT
                           name: Microsoft
-                      timeout: 30s
 
                     - type: releases
                       cache: 1d
@@ -129,7 +124,6 @@
                         - go-gitea/gitea
                         - immich-app/immich
                         - syncthing/syncthing
-                      timeout: 30s
 
             # Add more pages here:
             # - name: Your page name
