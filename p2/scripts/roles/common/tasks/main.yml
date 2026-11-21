@@ -14,12 +14,18 @@
     - python3-kubernetes
   become: true
 
+- name: Ensure admin group exists
+  ansible.builtin.group:
+    name: "{{ server_admin_group }}"
+    state: present
+  become: true
+
 - name: Ensure user defaults are configured
   ansible.builtin.user:
     name: vagrant
     shell: /bin/bash
     append: true
-    groups: {{ server_admin_group }}
+    groups: "{{ server_admin_group }}"
     state: present
   become: true
 
