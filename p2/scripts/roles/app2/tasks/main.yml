@@ -1,2 +1,204 @@
 ---
 
+- name: Ensure that the Glance service is configured
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: glance-service
+        namespace: default
+      spec:
+        selector:
+          app.kubernetes.io/name: glance-pod
+        ports:
+          - name: glance-port
+            port: 80
+            targetPort: 8080
+            protocol: TCP 
+
+- name: Ensure ConfigMap is set up
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: glance-configmap
+        namespace: default
+      data:
+        glance.yml: |
+          server:
+            proxied: true
+          pages:
+            - name: Home
+              # Optionally, if you only have a single page you can hide the desktop navigation for a cleaner look
+              # hide-desktop-navigation: true
+              columns:
+                - size: small
+                  widgets:
+                    - type: calendar
+                      first-day-of-week: monday
+                      timeout: 30s
+
+                    - type: rss
+                      limit: 10
+                      collapse-after: 3
+                      cache: 12h
+                      feeds:
+                        - url: https://selfh.st/rss/
+                          title: selfh.st
+                          limit: 4
+                        - url: https://ciechanow.ski/atom.xml
+                        - url: https://www.joshwcomeau.com/rss.xml
+                          title: Josh Comeau
+                        - url: https://samwho.dev/rss.xml
+                        - url: https://ishadeed.com/feed.xml
+                          title: Ahmad Shadeed
+
+                    - type: twitch-channels
+                      channels:
+                        - theprimeagen
+                        - j_blow
+                        - giantwaffle
+                        - cohhcarnage
+                        - christitustech
+                        - EJ_SA
+
+                - size: full
+                  widgets:
+                    - type: group
+                      widgets:
+                        - type: hacker-news
+                        - type: lobsters
+
+                    - type: videos
+                      channels:
+                        - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
+                        - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
+                        - UCsBjURrPoezykLs9EqgamOA # Fireship
+                        - UCBJycsmduvYEL83R_U4JriQ # Marques Brownlee
+                        - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
+
+                    - type: group
+                      widgets:
+                        - type: reddit
+                          subreddit: technology
+                          show-thumbnails: true
+                        - type: reddit
+                          subreddit: selfhosted
+                          show-thumbnails: true
+
+                - size: small
+                  widgets:
+                    - type: weather
+                      location: London, United Kingdom
+                      units: metric # alternatively "imperial"
+                      hour-format: 12h # alternatively "24h"
+                      # Optionally hide the location from being displayed in the widget
+                      # hide-location: true
+
+                    - type: markets
+                      markets:
+                        - symbol: SPY
+                          name: S&P 500
+                        - symbol: BTC-USD
+                          name: Bitcoin
+                        - symbol: NVDA
+                          name: NVIDIA
+                        - symbol: AAPL
+                          name: Apple
+                        - symbol: MSFT
+                          name: Microsoft
+
+                    - type: releases
+                      cache: 1d
+                      # Without authentication the Github API allows for up to 60 requests per hour. You can create a
+                      # read-only token from your Github account settings and use it here to increase the limit.
+                      # token: ...
+                      repositories:
+                        - glanceapp/glance
+                        - go-gitea/gitea
+                        - immich-app/immich
+                        - syncthing/syncthing
+
+            # Add more pages here:
+            # - name: Your page name
+            #   columns:
+            #     - size: small
+            #       widgets:
+            #         # Add widgets here
+
+            #     - size: full
+            #       widgets:
+            #         # Add widgets here
+
+            #     - size: small
+            #       widgets:
+            #         # Add widgets here
+
+
+- name: Ensure that the Glance deployment is configured
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: glance-deployment
+        namespace: default
+      spec:
+        replicas: 3
+        selector:
+          matchLabels:
+           app.kubernetes.io/name: glance-pod
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: glance-pod
+          spec:
+            containers:
+              - name: glance
+                image: glanceapp/glance:latest
+                ports:
+                  - name: glance-port 
+                    containerPort: 8080
+                volumeMounts:
+                  - mountPath: /app/config/glance.yml
+                    name: glance-config
+                    subPath: glance.yml
+            volumes:
+              - name: glance-config
+                configMap:
+                  name: glance-configmap
+    wait: true
+    wait_timeout: 500
+
+- name: Ensure Ingress is configured for Glance
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: glance-ingress
+        namespace: default
+      spec:
+        ingressClassName: traefik
+        rules:
+          - host: "app2.com"
+            http:
+              paths:
+                - path: "/"
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: glance-service
+                      port:
+                        number: 80
+

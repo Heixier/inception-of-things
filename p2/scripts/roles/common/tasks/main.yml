@@ -14,10 +14,11 @@
     - python3-kubernetes
   become: true
 
-- name: Ensure admin group exists
+- name: Ensure admin group exists with gid
   ansible.builtin.group:
     name: "{{ server_admin_group }}"
     state: present
+    gid: "{{ server_admin_group_id }}"
   become: true
 
 - name: Ensure user defaults are configured
