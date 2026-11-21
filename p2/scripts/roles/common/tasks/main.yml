@@ -14,9 +14,12 @@
     - python3-kubernetes
   become: true
 
-- name: Ensure default shell is bash
+- name: Ensure user defaults are configured
   ansible.builtin.user:
     name: vagrant
     shell: /bin/bash
+    append: true
+    groups: {{ server_admin_group }}
     state: present
   become: true
+

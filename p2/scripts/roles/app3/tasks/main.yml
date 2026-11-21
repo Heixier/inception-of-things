@@ -1,15 +1,5 @@
 ---
 
-- name: Ensure p2 namespace is created
-  kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
-    name: p2
-    api_version: v1
-    kind: Namespace
-    state: present
-    wait: true
-  become: true
-
 - name: Ensure Glances service is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
@@ -19,7 +9,7 @@
       kind: Service
       metadata:
         name: glances
-        namespace: p2
+        namespace: default
       spec:
         selector:
           app.kubernetes.io/name: glances
@@ -40,7 +30,7 @@
       kind: Deployment
       metadata:
         name: glances
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: glances
       spec:
@@ -65,7 +55,7 @@
                     value: "-w"
                 resources:
                   requests:
-                    memory: "256Mi"
+                    memory: "128Mi"
                   limits:
                     memory: "500Mi"
     wait: true
@@ -81,7 +71,7 @@
       kind: Ingress
       metadata:
         name: glances
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: glances
       spec:

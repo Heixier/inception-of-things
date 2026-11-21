@@ -1,15 +1,5 @@
 ---
 
-- name: Ensure p2 namespace exists
-  kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
-    name: p2
-    api_version: v1
-    kind: Namespace
-    state: present
-    wait: true
-  become: true
-
 - name: Ensure Homepage ServiceAccount is created
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
@@ -19,7 +9,7 @@
       kind: ServiceAccount
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
       secrets:
@@ -37,7 +27,7 @@
       type: kubernetes.io/service-account-token
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
         annotations:
@@ -54,7 +44,7 @@
       kind: ConfigMap
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
       data:
@@ -168,7 +158,7 @@
       subjects:
         - kind: ServiceAccount
           name: homepage
-          namespace: p2
+          namespace: default
     wait: true
   become: true
 
@@ -181,7 +171,7 @@
       kind: Service
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
         annotations:
@@ -206,7 +196,7 @@
       kind: Deployment
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
       spec:
@@ -304,7 +294,7 @@
       kind: Ingress
       metadata:
         name: homepage
-        namespace: p2
+        namespace: default
         labels:
           app.kubernetes.io/name: homepage
         annotations:
