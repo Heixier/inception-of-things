@@ -15,7 +15,6 @@
       secrets:
         - name: homepage
     wait: true
-  become: true
 
 - name: Ensure Homepage Secret object is configured
   kubernetes.core.k8s:
@@ -33,7 +32,6 @@
         annotations:
           kubernetes.io/service-account.name: homepage
     wait: true
-  become: true
 
 - name: Ensure Homepage ConfigMap is set up
   kubernetes.core.k8s:
@@ -91,7 +89,6 @@
                 target: _blank
           docker.yaml: ""
     wait: true
-  become: true
 
 - name: Ensure Homepage ClusterRole is configured 
   kubernetes.core.k8s:
@@ -138,7 +135,6 @@
             - get
             - list
     wait: true
-  become: true
 
 - name: Ensure Homepage ClusterNodeBinding is configured
   kubernetes.core.k8s:
@@ -160,7 +156,6 @@
           name: homepage
           namespace: default
     wait: true
-  become: true
 
 - name: Ensure Homepage Service is running
   kubernetes.core.k8s:
@@ -185,7 +180,6 @@
         selector:
           app.kubernetes.io/name: homepage
     wait: true
-  become: true
 
 - name: Ensure Homepage Deployment is running
   kubernetes.core.k8s:
@@ -283,7 +277,6 @@
 
     wait: true
     wait_timeout: 300
-  become: true
 
 - name: Ensure Homepage Ingress object exists
   kubernetes.core.k8s:
@@ -317,5 +310,4 @@
                       port:
                         number: 3000
     wait: true
-  become: true
   
