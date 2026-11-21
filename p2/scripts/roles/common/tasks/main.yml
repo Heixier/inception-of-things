@@ -29,3 +29,6 @@
     state: present
   become: true
 
+- name: Reset Ansible connection to ensure group change is applied
+  ansible.builtin.meta: reset_connection
+
