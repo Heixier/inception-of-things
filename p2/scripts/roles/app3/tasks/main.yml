@@ -75,7 +75,7 @@
       spec:
         ingressClassName: traefik
         rules:
-          - host: "app3.com"
+          - host: "{{ role_name }}.com"
             http:
               paths:
                 - path: "/"
