@@ -1,6 +1,6 @@
 ---
 
-- name: Ensure Glances service is running
+- name: Ensure App3 service is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -8,19 +8,19 @@
       apiVersion: v1
       kind: Service
       metadata:
-        name: glances
+        name: excalidraw
         namespace: default
       spec:
         selector:
-          app.kubernetes.io/name: glances
+          app.kubernetes.io/name: excalidraw
         ports:
           - protocol: TCP
-            port: 61208
+            port: 5000
             targetPort: http
             name: http
     wait: true
 
-- name: Ensure Glances is deployed
+- name: Ensure App3 is deployed
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -28,39 +28,36 @@
       apiVersion: apps/v1
       kind: Deployment
       metadata:
-        name: glances
+        name: excalidraw
         namespace: default
         labels:
-          app.kubernetes.io/name: glances
+          app.kubernetes.io/name: excalidraw
       spec:
         replicas: 1
         selector:
           matchLabels:
-            app.kubernetes.io/name: glances
+            app.kubernetes.io/name: excalidraw
         template:
           metadata:
             labels:
-              app.kubernetes.io/name: glances
+              app.kubernetes.io/name: excalidraw
           spec:
             containers:
-              - name: glances
-                image: nicolargo/glances
+              - name: excalidraw
+                image: excalidraw/excalidraw
                 ports:
                   - name: http
-                    containerPort: 61208
+                    containerPort: 5000
                     protocol: TCP
-                env:
-                  - name: GLANCES_OPT
-                    value: "-w"
                 resources:
                   requests:
                     memory: "128Mi"
                   limits:
-                    memory: "500Mi"
+                    memory: "512Mi"
     wait: true
     wait_timeout: 300 # Image download can take more than the default 2 min
 
-- name: Ensure Glances Ingress is configured
+- name: Ensure App3 Ingress is configured
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -68,10 +65,10 @@
       apiVersion: networking.k8s.io/v1
       kind: Ingress
       metadata:
-        name: glances
+        name: excalidraw
         namespace: default
         labels:
-          app.kubernetes.io/name: glances
+          app.kubernetes.io/name: excalidraw
       spec:
         ingressClassName: traefik
         rules:
@@ -82,7 +79,7 @@
                   pathType: Prefix
                   backend:
                     service:
-                      name: glances
+                      name: excalidraw
                       port:
-                        number: 61208
+                        number: 5000
     wait: true
