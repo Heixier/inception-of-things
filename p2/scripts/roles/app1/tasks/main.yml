@@ -52,7 +52,7 @@
                   widgets:
                     - type: html
                       source: |
-                        <p class="size-h2 color-primary">Hello from app 1.</p>
+                        <p class="size-h1 color-primary text-center">Hello from App 1</p>
                     - type: group
                       widgets:
                         - type: hacker-news
