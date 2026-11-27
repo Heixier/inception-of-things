@@ -49,7 +49,8 @@
           kubernetes.yaml: |
             mode: cluster
           settings.yaml: |
-            cardBlur: xs
+            title: App 2
+            cardBlur: md
           custom.css: ""
           custom.js: ""
           bookmarks.yaml: |
@@ -63,8 +64,11 @@
           services.yaml: ""
           widgets.yaml: |
             - greeting:
-                text_size: xl
-                text: Hello from App 2.
+                text_size: 3xl
+                text: Hello from App 2
+            - search:
+                provider: duckduckgo
+                target: _blank
             - kubernetes:
                 cluster:
                   show: true
@@ -85,9 +89,6 @@
                 memory: true
                 refresh: 3000
                 network: default
-            - search:
-                provider: duckduckgo
-                target: _blank
           docker.yaml: ""
     wait: true
 
