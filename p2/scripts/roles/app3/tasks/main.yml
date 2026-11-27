@@ -1,8 +1,8 @@
 ---
 
-- name: Ensure Deployment for App3 is configured
+- name: k3s | Ensure Deployment for App3 is configured
   kubernetes.core.k8s:
-    kubeconifg: /etc/rancher/k3s/k3s.yaml
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
     wait: true
     wait_timeout: 300 # Image download can be slow
@@ -11,6 +11,7 @@
       kind: Deployment
       metadata:
         name: app3-deployment
+        namespace: default
       spec:
         replicas: 1
         selector:
@@ -45,25 +46,30 @@
         kind: Service
         metadata:
           name: app3-service
+          namespace: default
         spec:
           selector:
             app.kubernetes.io/name: app3-pod
-        ports:
-          - name: app3-svc-port
-            port: 5000 # doesn't really matter but don't want to use 80 if I can
-            targetPort: excalidraw-port
+          ports:
+            - name: app3-svc-port
+              port: 5000 # doesn't really matter but don't want to use 80 if I can
+              targetPort: excalidraw-port
 
-      - apiVersion: k8s.networking.io/v1
+      - apiVersion: networking.k8s.io/v1
         kind: Ingress
         metadata:
           name: app3-ingress
+          namespace: default
         spec:
           ingressClassName: traefik
           rules:
             - host: "{{ role_name }}.com"
-              paths:
-                - path: "/"
-                  backend:
-                    service:
-                      name: app3-svc-port
-
+              http:
+                paths:
+                  - path: "/"
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: app3-service
+                        port:
+                          name: app3-svc-port
