@@ -13,7 +13,7 @@
         name: app3-deployment
         namespace: default
       spec:
-        replicas: 1
+        replicas: "{{ app3_replicas | int }}"
         selector:
           matchLabels:
             app.kubernetes.io/name: app3-pod
