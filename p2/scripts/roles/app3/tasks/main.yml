@@ -1,43 +1,53 @@
 ---
 
-- name: k3s | Ensure Deployment for App3 is configured
+- name: k3s | Ensure Deployment is running
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
     wait: true
-    wait_timeout: 300 # Image download can be slow
+    wait_timeout: 300
     definition:
       apiVersion: apps/v1
       kind: Deployment
       metadata:
-        name: app3-deployment
+        name: memos-deployment
         namespace: default
       spec:
-        replicas: "{{ app3_replicas | int }}"
+        replicas: 1
         selector:
           matchLabels:
-            app.kubernetes.io/name: app3-pod
-        template:
-          metadata:
-            labels:
-              app.kubernetes.io/name: app3-pod
-          spec:
-            containers:
-              - name: excalidraw
-                image: excalidraw/excalidraw
-                ports:
-                  - name: excalidraw-port
-                    containerPort: 80
-                resources:
-                  requests:
-                    cpu: 100m
-                    memory: 128Mi
-                  limits:
-                    cpu: 250m
-                    memory: 256Mi
+            app.kubernetes.io/name: memos-pod
+          template:
+            metadata:
+              labels:
+                app.kubernetes.io/name: memos-pod
+            spec:
+              containers:
+                - name: memos
+                  image: neosmemo/memos:stable
+                  env:
+                    - name: MEMOS_DRIVER
+                      value: postgres
+                  ports:
+                    - name: memos-port
+                      containerPort: 5230
+                  volumeMounts:
+                    - name: memos-config
+                      mountPath: /etc/memos/config
+                      readOnly: true
+                  resources:
+                    requests:
+                      cpu: 100m
+                      memory: 128Mi
+                    limits:
+                      cpu: 500m
+                      memory: 500Mi
+            volumes:
+              - name: memos-config
+                configMap:
+                  name: memos-config
 
-# Set up Service so control plane(?) has a static IP to talk to
-- name: k3s | Ensure networking for App3 is configured
+- name: k3s | Ensure networking is configured
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -45,20 +55,19 @@
       - apiVersion: v1
         kind: Service
         metadata:
-          name: app3-service
+          name: memos-service  # Avoids memos port collision
           namespace: default
         spec:
           selector:
             app.kubernetes.io/name: app3-pod
           ports:
-            - name: app3-svc-port
-              port: 5000 # doesn't really matter but don't want to use 80 if I can
-              targetPort: excalidraw-port
+            - name: memos-svc-port
+              port: memos-port  # targetport will copy port by default + I lazy
 
       - apiVersion: networking.k8s.io/v1
         kind: Ingress
         metadata:
-          name: app3-ingress
+          name: memos-ingress
           namespace: default
         spec:
           ingressClassName: traefik
@@ -70,6 +79,6 @@
                     pathType: Prefix
                     backend:
                       service:
-                        name: app3-service
+                        name: memos-service
                         port:
-                          name: app3-svc-port
+                          name: memos-svc-port
