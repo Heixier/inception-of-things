@@ -46,10 +46,10 @@
                   - name: MEMOS_DRIVER
                     value: postgres
                 ports:
-                  - name: memos-main-vol
+                  - name: memos-port
                     containerPort: 5230
                 volumeMounts:
-                  - name: memos-vol
+                  - name: memos-main-vol
                     mountPath: /var/opt/memos
                 resources:
                   requests:
