@@ -1,5 +1,4 @@
 ---
-
 - name: Initialise Debian machine for IoT
   hosts: all
   become: true
@@ -15,4 +14,3 @@
     - name: agent
       role: agent
       tags: ['agent']
-
