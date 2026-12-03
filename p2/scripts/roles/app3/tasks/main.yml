@@ -34,34 +34,34 @@
         selector:
           matchLabels:
             app.kubernetes.io/name: memos-pod
-          template:
-            metadata:
-              labels:
-                app.kubernetes.io/name: memos-pod
-            spec:
-              containers:
-                - name: memos
-                  image: neosmemo/memos:stable
-                  env:
-                    - name: MEMOS_DRIVER
-                      value: postgres
-                  ports:
-                    - name: memos-primary-vol
-                      containerPort: 5230
-                  volumeMounts:
-                    - name: memos-vol
-                      mountPath: /var/opt/memos
-                  resources:
-                    requests:
-                      cpu: 100m
-                      memory: 128Mi
-                    limits:
-                      cpu: 500m
-                      memory: 500Mi
-              volumes:
-                - name: memos-primary-vol
-                  persistentVolumeClaim:
-                    claimName: memos-pvc
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: memos-pod
+          spec:
+            containers:
+              - name: memos
+                image: neosmemo/memos:stable
+                env:
+                  - name: MEMOS_DRIVER
+                    value: postgres
+                ports:
+                  - name: memos-primary-vol
+                    containerPort: 5230
+                volumeMounts:
+                  - name: memos-vol
+                    mountPath: /var/opt/memos
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 128Mi
+                  limits:
+                    cpu: 500m
+                    memory: 500Mi
+            volumes:
+              - name: memos-primary-vol
+                persistentVolumeClaim:
+                  claimName: memos-pvc
 
 - name: k3s | Ensure networking is configured
   kubernetes.core.k8s:
