@@ -46,7 +46,7 @@
                   - name: MEMOS_DRIVER
                     value: postgres
                 ports:
-                  - name: memos-primary-vol
+                  - name: memos-main-vol
                     containerPort: 5230
                 volumeMounts:
                   - name: memos-vol
@@ -59,7 +59,7 @@
                     cpu: 500m
                     memory: 500Mi
             volumes:
-              - name: memos-primary-vol
+              - name: memos-main-vol
                 persistentVolumeClaim:
                   claimName: memos-pvc
 
