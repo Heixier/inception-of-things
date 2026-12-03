@@ -47,7 +47,7 @@
           namespace: default
         spec:
           selector:
-            app.kubernetes.io/name: app3-pod
+            app.kubernetes.io/name: xdraw-pod
           ports:
             - name: xdraw-svc-port
               port: 5000  # doesn't really matter but don't want to use 80 if I can
