@@ -72,7 +72,7 @@
           namespace: default
         spec:
           selector:
-            app.kubernetes.io/name: app3-pod
+            app.kubernetes.io/name: memos-pod
           ports:
             - name: memos-svc-port
               port: memos-port  # targetport will copy port by default + I lazy
