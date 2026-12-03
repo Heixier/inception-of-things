@@ -1,4 +1,21 @@
 ---
+- name: k3s | Ensure PersistentVolumeClaim is created
+  kubernetes.core.k8s:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    state: present
+    definition:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        - name: memos-pvc
+          namespace: default
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 5Gi  # Probably enough
 
 - name: k3s | Ensure Deployment is running
   kubernetes.core.k8s:
@@ -29,12 +46,11 @@
                     - name: MEMOS_DRIVER
                       value: postgres
                   ports:
-                    - name: memos-port
+                    - name: memos-primary-vol
                       containerPort: 5230
                   volumeMounts:
-                    - name: memos-config
-                      mountPath: /etc/memos/config
-                      readOnly: true
+                    - name: memos-vol
+                      mountPath: /var/opt/memos
                   resources:
                     requests:
                       cpu: 100m
@@ -42,10 +58,10 @@
                     limits:
                       cpu: 500m
                       memory: 500Mi
-            volumes:
-              - name: memos-config
-                configMap:
-                  name: memos-config
+              volumes:
+                - name: memos-primary-vol
+                  persistentVolumeClaim:
+                    claimName: memos-pvc
 
 - name: k3s | Ensure networking is configured
   kubernetes.core.k8s:
