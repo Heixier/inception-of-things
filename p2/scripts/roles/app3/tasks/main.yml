@@ -75,7 +75,7 @@
             app.kubernetes.io/name: memos-pod
           ports:
             - name: memos-svc-port
-              port: memos-port  # targetport will copy port by default + I lazy
+              port: 5230  # targetport will copy port by default + I lazy
 
       - apiVersion: networking.k8s.io/v1
         kind: Ingress
