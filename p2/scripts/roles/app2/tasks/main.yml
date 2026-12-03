@@ -23,7 +23,7 @@
           spec:
             containers:
               - name: xdraw
-                image: xdraw/xdraw
+                image: excalidraw/excalidraw
                 ports:
                   - name: xdraw-port
                     containerPort: 80
