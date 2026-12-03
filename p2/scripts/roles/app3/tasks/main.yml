@@ -1,5 +1,5 @@
 ---
-- name: k3s | Ensure PersistentVolumeClaim is created
+- name: k3s | Ensure PersistentVolumeClaim is made
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -17,7 +17,7 @@
           requests:
             storage: 5Gi  # Probably enough
 
-- name: k3s | Ensure Deployment is running
+- name: k3s | Ensure Deployment is created
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present

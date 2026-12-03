@@ -1,6 +1,5 @@
 ---
-
-- name: Ensure that the Glance service is configured
+- name: Ensure that Glance service is ready
   kubernetes.core.k8s:
     kubeconfig: /etc/rancher/k3s/k3s.yaml
     state: present
@@ -17,7 +16,7 @@
           - name: glance-port
             port: 80
             targetPort: 8080
-            protocol: TCP 
+            protocol: TCP
 
 - name: Ensure ConfigMap is set up
   kubernetes.core.k8s:
@@ -40,7 +39,6 @@
             contrast-multiplier: 1.1
           pages:
             - name: Home
-              # Optionally, if you only have a single page you can hide the desktop navigation for a cleaner look
               # hide-desktop-navigation: true
               columns:
                 - size: small
@@ -51,8 +49,9 @@
                 - size: full
                   widgets:
                     - type: html
-                      source: |
-                        <p class="size-h1 color-primary text-center">Hello from App 1</p>
+                      source: >-
+                        <p class="size-h1 color-primary text-center">Hello
+                        from {{ role_name }}/p>
                     - type: group
                       widgets:
                         - type: hacker-news
@@ -76,7 +75,6 @@
                       location: Changi, Singapore
                       units: metric # alternatively "imperial"
                       hour-format: 24h # alternatively "12h"
-                      # Optionally hide the location from being displayed in the widget
                       # hide-location: true
 
 - name: Ensure that the Glance deployment is configured
@@ -90,10 +88,10 @@
         name: glance-deployment
         namespace: default
       spec:
-        replicas: "{{ app1_replicas | int }}" 
+        replicas: "{{ app1_replicas | int }}"
         selector:
           matchLabels:
-           app.kubernetes.io/name: glance-pod
+            app.kubernetes.io/name: glance-pod
         template:
           metadata:
             labels:
@@ -103,8 +101,8 @@
               - name: glance
                 image: glanceapp/glance:latest
                 ports:
-                  - name: glance-port 
-                    containerPort: 8080 
+                  - name: glance-port
+                    containerPort: 8080
                 volumeMounts:
                   - mountPath: /app/config/glance.yml
                     name: glance-config
@@ -139,4 +137,3 @@
                       name: glance-service
                       port:
                         number: 80
-

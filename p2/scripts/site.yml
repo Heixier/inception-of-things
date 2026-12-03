@@ -1,6 +1,6 @@
 ---
 
-- name: Initialise Debian machine for IoT
+- name: Initialise machine for p2
   hosts: all
   roles:
     - name: common
@@ -13,7 +13,7 @@
 
     - name: traefik
       role: traefik
-      tags: ['traefik','https','full']
+      tags: ['traefik', 'https', 'full']
 
     - name: app1
       role: app1
@@ -26,4 +26,3 @@
     - name: app3
       role: app3
       tags: ['app3', 'full']
-

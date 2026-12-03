@@ -5,4 +5,3 @@
     src: "{{ playbook_dir | dirname }}/confs/k3s-traefik-config.yaml"
     dest: "/var/lib/rancher/k3s/server/manifests/k3s-traefik-config.yaml"
   become: true
-
