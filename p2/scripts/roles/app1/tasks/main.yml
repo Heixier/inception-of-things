@@ -78,6 +78,7 @@
                       units: metric # alternatively "imperial"
                       hour-format: 24h # alternatively "12h"
                       # hide-location: true
+  notify: Restart Deployment
 
 - name: Ensure that the Glance deployment is configured
   kubernetes.core.k8s:
@@ -139,3 +140,6 @@
                       name: glance-service
                       port:
                         number: 80
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

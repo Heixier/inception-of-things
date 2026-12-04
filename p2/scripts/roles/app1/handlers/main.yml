@@ -1,0 +1,14 @@
+---
+
+- name: Restart Deployment
+  kubernetes.core.k8s:
+    state: patched
+    kind: Deployment
+    name: glance-deployment
+    namespace: default
+    definition:
+      spec:
+        template:
+          metadata:
+            annotations:
+              kubectl.kubernetes.io/restartedAt: "{{ now(fmt='%Y-%m-%dT%H:%M:%SZ') }}"
