@@ -54,10 +54,26 @@
                         <p class="size-h4 color-paragraph">{{ '{{ .JSON.String "text" }}' }}</p>
                 - size: full
                   widgets:
+                    - type: search
+                      search-engine: google
+                      bangs:
+                        - title: 42
+                          shortcut: "!42"
+                          url: intra.42.fr
+                      autofocus: true
+                      placeholder: Type here to search from app1
+                      new-tab: true
                     - type: group
                       widgets:
                         - type: hacker-news
                         - type: lobsters
+                        - type: custom-api
+                      title: xkcd
+                      cache: 2m
+                      url: https://xkcd.com/info.0.json
+                      template: |
+                        <body> {{ '{{ .JSON.String "title" }}' }}</body>
+                        <img src="{{ '{{ .JSON.String "img" }}' }}"></img>
                     - type: videos
                       channels:
                         - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
