@@ -2,6 +2,9 @@
 
 - name: Ensure Traefik is configured
   ansible.builtin.copy:
-    src: "{{ playbook_dir | dirname }}/confs/k3s-traefik-config.yaml"
-    dest: "/var/lib/rancher/k3s/server/manifests/k3s-traefik-config.yaml"
+    src: "{{ playbook_dir | dirname }}/confs/traefik-https.yaml"
+    dest: "/var/lib/rancher/k3s/server/manifests/traefik-https.yaml"
+    mode: "0664"
+    owner: root
+    group: "{{ server_admin_group }}"
   become: true
