@@ -1,0 +1,10 @@
+---
+
+app2_name: xdraw
+app2_namespace: default
+app2_deployment_name: "{{ app2_name }}-deployment"
+app2_pod_name: "{{ app2_name }}-pod"
+app2_port_name: "{{ app2_name }}-port"
+app2_service_name: "{{ app2_name }}-service"
+app2_service_port_name: "{{ app2_name }}-svc-port"
+app2_ingress_name: "{{ app2_name }}-ingress"

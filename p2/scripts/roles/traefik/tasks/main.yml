@@ -1,6 +1,6 @@
 ---
 
-- name: Ensure Traefik is configured
+- name: Ensure Traefik is configured for HTTPS
   ansible.builtin.copy:
     src: "{{ playbook_dir | dirname }}/confs/traefik-https.yaml"
     dest: "/var/lib/rancher/k3s/server/manifests/traefik-https.yaml"

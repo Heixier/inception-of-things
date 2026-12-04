@@ -1,0 +1,10 @@
+---
+
+app3_name: memos
+app3_namespace: default
+app3_deployment_name: "{{ app3_name }}-deployment"
+app3_pod_name: "{{ app3_name }}-pod"
+app3_port_name: "{{ app3_name }}-port"
+app3_service_name: "{{ app3_name }}-service"
+app3_service_port_name: "{{ app3_name }}-svc-port"
+app3_ingress_name: "{{ app3_name }}-ingress"

@@ -1,24 +1,42 @@
 ---
-- name: Ensure that Glance service is ready
+- name: k3s | Ensure Glance deployment is ready
   kubernetes.core.k8s:
     kubeconfig: "{{ g_k3s_config }}"
     state: present
     definition:
-      apiVersion: v1
-      kind: Service
+      apiVersion: apps/v1
+      kind: Deployment
       metadata:
-        name: "{{ app1_service_name }}"
+        name: "{{ app1_deployment_name }}"
         namespace: "{{ app1_namespace }}"
       spec:
+        replicas: 1
         selector:
-          app.kubernetes.io/name: "{{ app1_pod_name }}"
-        ports:
-          - name: "{{ app1_port_name }}"
-            port: 80
-            targetPort: 8080
-            protocol: TCP
+          matchLabels:
+            app.kubernetes.io/name: "{{ app1_pod_name }}"
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: "{{ app1_pod_name }}"
+          spec:
+            containers:
+              - name: "{{ app1_name }}"
+                image: glanceapp/glance:latest
+                ports:
+                  - name: "{{ app1_port_name }}"
+                    containerPort: 8080
+                volumeMounts:
+                  - mountPath: /app/config/glance.yml
+                    name: glance-config
+                    subPath: glance.yml
+            volumes:
+              - name: glance-config
+                configMap:
+                  name: "{{ app1_configmap_name }}"
+    wait: true
+    wait_timeout: 500
 
-- name: Ensure ConfigMap is set up
+- name: k3s | Ensure ConfigMap is created
   kubernetes.core.k8s:
     kubeconfig: "{{ g_k3s_config }}"
     state: present
@@ -116,66 +134,43 @@
 
   notify: Restart Deployment
 
-- name: Ensure that the Glance deployment is configured
-  kubernetes.core.k8s:
-    kubeconfig: "{{ g_k3s_config }}"
-    state: present
-    definition:
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: "{{ app1_deployment_name }}"
-        namespace: "{{ app1_namespace }}"
-      spec:
-        replicas: 1
-        selector:
-          matchLabels:
-            app.kubernetes.io/name: "{{ app1_pod_name }}"
-        template:
-          metadata:
-            labels:
-              app.kubernetes.io/name: "{{ app1_pod_name }}"
-          spec:
-            containers:
-              - name: "{{ app1_name }}"
-                image: glanceapp/glance:latest
-                ports:
-                  - name: "{{ app1_port_name }}"
-                    containerPort: 8080
-                volumeMounts:
-                  - mountPath: /app/config/glance.yml
-                    name: glance-config
-                    subPath: glance.yml
-            volumes:
-              - name: glance-config
-                configMap:
-                  name: "{{ app1_configmap_name }}"
-    wait: true
-    wait_timeout: 500
 
-- name: Ensure Ingress is configured for Glance
+- name: k3s | Ensure Glance networking is configured
   kubernetes.core.k8s:
     kubeconfig: "{{ g_k3s_config }}"
     state: present
     definition:
-      apiVersion: networking.k8s.io/v1
-      kind: Ingress
-      metadata:
-        name: "{{ app1_ingress_name }}"
-        namespace: "{{ app1_namespace }}"
-      spec:
-        ingressClassName: traefik
-        rules:
-          - host: "{{ role_name }}.com"
-            http:
-              paths:
-                - path: "/"
-                  pathType: Prefix
-                  backend:
-                    service:
-                      name: "{{ app1_service_name }}"
-                      port:
-                        number: 80
+      - apiVersion: v1
+        kind: Service
+        metadata:
+          name: "{{ app1_service_name }}"
+          namespace: "{{ app1_namespace }}"
+        spec:
+          selector:
+            app.kubernetes.io/name: "{{ app1_pod_name }}"
+          ports:
+            - name: "{{ app1_port_name }}"
+              port: 80
+              targetPort: 8080
+
+      - apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        metadata:
+          name: "{{ app1_ingress_name }}"
+          namespace: "{{ app1_namespace }}"
+        spec:
+          ingressClassName: traefik
+          rules:
+            - host: "{{ role_name }}.com"
+              http:
+                paths:
+                  - path: "/"
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: "{{ app1_service_name }}"
+                        port:
+                          number: 80
 
 - name: Flush handlers
   ansible.builtin.meta: flush_handlers

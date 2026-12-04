@@ -1,14 +1,14 @@
 ---
-- name: k3s | Ensure PersistentVolumeClaim is made
+- name: k3s | Ensure PersistentVolumeClaim is created
   kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    kubeconfig: "{{ g_k3s_config }}"
     state: present
     definition:
       apiVersion: v1
       kind: PersistentVolumeClaim
       metadata:
-        name: memos-pvc
-        namespace: default
+        name: "{{ app3_pvc_name }}"
+        namespace: "{{ app3_namespace }}"
       spec:
         accessModes:
           - ReadWriteOnce
@@ -19,7 +19,7 @@
 
 - name: k3s | Ensure Deployment is created
   kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    kubeconfig: "{{ g_k3s_config }}"
     state: present
     wait: true
     wait_timeout: 500
@@ -27,26 +27,26 @@
       apiVersion: apps/v1
       kind: Deployment
       metadata:
-        name: memos-deployment
-        namespace: default
+        name: "{{ app3_deployment_name }}"
+        namespace: "{{ app3_namespace }}"
       spec:
         replicas: 1
         selector:
           matchLabels:
-            app.kubernetes.io/name: memos-pod
+            app.kubernetes.io/name: "{{ app3_pod_name }}"
         template:
           metadata:
             labels:
-              app.kubernetes.io/name: memos-pod
+              app.kubernetes.io/name: "{{ app3_pod_name }}"
           spec:
             containers:
-              - name: memos
+              - name: "{{ app3_name }}"
                 image: neosmemo/memos:stable
                 ports:
-                  - name: memos-port
+                  - name: "{{ app3_port_name }}"
                     containerPort: 5230
                 volumeMounts:
-                  - name: memos-main-vol
+                  - name: "{{ app3_name }}-main-vol"
                     mountPath: /var/opt/memos
                 resources:
                   requests:
@@ -56,32 +56,33 @@
                     cpu: 500m
                     memory: 512Mi
             volumes:
-              - name: memos-main-vol
+              - name: "{{ app3_name }}-main-vol"
                 persistentVolumeClaim:
-                  claimName: memos-pvc
+                  claimName: "{{ app3_pvc_name }}"
 
 - name: k3s | Ensure networking is configured
   kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    kubeconfig: "{{ g_k3s_config }}"
     state: present
     definition:
       - apiVersion: v1
         kind: Service
         metadata:
-          name: memos-service  # Avoids memos port collision
-          namespace: default
+          name: "{{ app3_service_name }}"  # Avoids memos named port collision
+          namespace: "{{ app3_namespaace }}"
         spec:
           selector:
-            app.kubernetes.io/name: memos-pod
+            app.kubernetes.io/name: "{{ app3_pod_name }}"
           ports:
-            - name: memos-svc-port
+            - name: "{{ app3_service_port_name }}"
               port: 5230  # targetport will copy port by default + I lazy
+              # Memos needs port 5230
 
       - apiVersion: networking.k8s.io/v1
         kind: Ingress
         metadata:
-          name: memos-ingress
-          namespace: default
+          name: "{{ app3_ingress_name }}"
+          namespace: "{{ app3_namespace }}"
         spec:
           ingressClassName: traefik
           rules:
@@ -92,6 +93,6 @@
                     pathType: Prefix
                     backend:
                       service:
-                        name: memos-service
+                        name: "{{ app3_service_name }}"
                         port:
-                          name: memos-svc-port
+                          name: "{{ app3_service_port_name }}"

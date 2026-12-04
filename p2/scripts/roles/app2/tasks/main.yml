@@ -1,7 +1,7 @@
 ---
 - name: k3s | Ensure Deployment is running
   kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    kubeconfig: "{{ g_k3s_config }}"
     state: present
     wait: true
     wait_timeout: 300  # Image download can be slow
@@ -9,23 +9,23 @@
       apiVersion: apps/v1
       kind: Deployment
       metadata:
-        name: xdraw-deployment
-        namespace: default
+        name: "{{ app2_deployment_name }}"
+        namespace: "{{ app2_namespace }}"
       spec:
         replicas: 3
         selector:
           matchLabels:
-            app.kubernetes.io/name: xdraw-pod
+            app.kubernetes.io/name: "{{ app2_pod_name }}"
         template:
           metadata:
             labels:
-              app.kubernetes.io/name: xdraw-pod
+              app.kubernetes.io/name: "{{ app2_pod_name }}"
           spec:
             containers:
-              - name: xdraw
+              - name: "{{ app2_name }}"
                 image: excalidraw/excalidraw
                 ports:
-                  - name: xdraw-port
+                  - name: "{{ app2_port_name }}"
                     containerPort: 80
                 resources:
                   requests:
@@ -37,27 +37,27 @@
 
 - name: k3s | Ensure networking is configured
   kubernetes.core.k8s:
-    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    kubeconfig: "{{ g_k3s_config }}"
     state: present
     definition:
       - apiVersion: v1
         kind: Service
         metadata:
-          name: xdraw-service
-          namespace: default
+          name: "{{ app2_service_name }}"
+          namespace: "{{ app2_namespace }}"
         spec:
           selector:
-            app.kubernetes.io/name: xdraw-pod
+            app.kubernetes.io/name: "{{ app2_pod_name }}"
           ports:
-            - name: xdraw-svc-port
-              port: 5000  # doesn't really matter but don't want to use 80 if I can
-              targetPort: xdraw-port
+            - name: "{{ app2_service_port_name }}"
+              port: 5000  # doesn't really matter
+              targetPort: "{{ app2_port_name }}"
 
       - apiVersion: networking.k8s.io/v1
         kind: Ingress
         metadata:
-          name: xdraw-ingress
-          namespace: default
+          name: "{{ app2_ingress_name }}"
+          namespace: "{{ app2_namespace }}"
         spec:
           ingressClassName: traefik
           rules:
@@ -68,6 +68,6 @@
                     pathType: Prefix
                     backend:
                       service:
-                        name: xdraw-service
+                        name: "{{ app2_service_name }}"
                         port:
-                          name: xdraw-svc-port
+                          name: "{{ app2_service_port_name }}"
