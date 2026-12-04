@@ -1,3 +1,4 @@
 ---
 
 g_k3s_token: 42
+g_k3s_config: /etc/rancher/k3s/k3s.yaml

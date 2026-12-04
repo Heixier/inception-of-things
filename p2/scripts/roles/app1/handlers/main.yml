@@ -2,6 +2,7 @@
 
 - name: Restart Deployment
   kubernetes.core.k8s:
+    kubeconfig: "{{ g_k3s_config }}"
     state: patched
     kind: Deployment
     name: glance-deployment

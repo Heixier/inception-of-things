@@ -1,0 +1,10 @@
+---
+
+app1_name: glance
+app1_namespace: default
+app1_deployment_name: glance-deployment
+app1_pod_name: glance-pod
+app1_port_name: glance-port
+app1_service_name: glance-service
+app1_configmap_name: glance-configmap
+app1_ingress_name: glance-ingress
