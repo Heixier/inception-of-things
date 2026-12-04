@@ -69,7 +69,7 @@
         kind: Service
         metadata:
           name: "{{ app3_service_name }}"  # Avoids memos named port collision
-          namespace: "{{ app3_namespaace }}"
+          namespace: "{{ app3_namespace }}"
         spec:
           selector:
             app.kubernetes.io/name: "{{ app3_pod_name }}"
