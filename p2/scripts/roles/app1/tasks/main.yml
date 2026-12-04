@@ -1,7 +1,7 @@
 ---
 - name: Ensure that Glance service is ready
   kubernetes.core.k8s:
-    kubeconfig: "{{ g_k3s_config }}" 
+    kubeconfig: "{{ g_k3s_config }}"
     state: present
     definition:
       apiVersion: v1
@@ -27,7 +27,7 @@
       kind: ConfigMap
       metadata:
         name: "{{ app1_configmap_name }}"
-        namespace: "{{ app1-namespace }}"
+        namespace: "{{ app1_namespace }}"
       data:
         glance.yml: |
           server:
