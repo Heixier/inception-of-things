@@ -1,6 +1,12 @@
 ---
+- name: k3s | Ensure manifests file is present
+  ansible.builtin.wait_for:
+    path: /var/lib/rancher/k3s/server/manifests
+    state: present
+    delay: 10
+    timeout: 120
 
-- name: Ensure Traefik is configured for HTTPS
+- name: k3s | Ensure Traefik is configured for HTTPS
   ansible.builtin.copy:
     src: "{{ playbook_dir | dirname }}/confs/traefik-https.yaml"
     dest: "/var/lib/rancher/k3s/server/manifests/traefik-https.yaml"

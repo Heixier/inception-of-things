@@ -1,41 +1,4 @@
 ---
-- name: k3s | Ensure Glance deployment is ready
-  kubernetes.core.k8s:
-    kubeconfig: "{{ g_k3s_config }}"
-    state: present
-    definition:
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: "{{ app1_deployment_name }}"
-        namespace: "{{ app1_namespace }}"
-      spec:
-        replicas: 1
-        selector:
-          matchLabels:
-            app.kubernetes.io/name: "{{ app1_pod_name }}"
-        template:
-          metadata:
-            labels:
-              app.kubernetes.io/name: "{{ app1_pod_name }}"
-          spec:
-            containers:
-              - name: "{{ app1_name }}"
-                image: glanceapp/glance:latest
-                ports:
-                  - name: "{{ app1_port_name }}"
-                    containerPort: 8080
-                volumeMounts:
-                  - mountPath: /app/config/glance.yml
-                    name: glance-config
-                    subPath: glance.yml
-            volumes:
-              - name: glance-config
-                configMap:
-                  name: "{{ app1_configmap_name }}"
-    wait: true
-    wait_timeout: 500
-
 - name: k3s | Ensure ConfigMap is created
   kubernetes.core.k8s:
     kubeconfig: "{{ g_k3s_config }}"
@@ -132,8 +95,43 @@
                         </ul>
                         {% endraw %}
 
+- name: k3s | Ensure Glance deployment is ready
+  kubernetes.core.k8s:
+    kubeconfig: "{{ g_k3s_config }}"
+    state: present
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: "{{ app1_deployment_name }}"
+        namespace: "{{ app1_namespace }}"
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: "{{ app1_pod_name }}"
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: "{{ app1_pod_name }}"
+          spec:
+            containers:
+              - name: "{{ app1_name }}"
+                image: glanceapp/glance:latest
+                ports:
+                  - name: "{{ app1_port_name }}"
+                    containerPort: 8080
+                volumeMounts:
+                  - mountPath: /app/config/glance.yml
+                    name: glance-config
+                    subPath: glance.yml
+            volumes:
+              - name: glance-config
+                configMap:
+                  name: "{{ app1_configmap_name }}"
+    wait: true
+    wait_timeout: 500
   notify: Restart Deployment
-
 
 - name: k3s | Ensure Glance networking is configured
   kubernetes.core.k8s:
