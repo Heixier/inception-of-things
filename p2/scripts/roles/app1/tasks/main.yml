@@ -59,7 +59,7 @@
                       bangs:
                         - title: 42
                           shortcut: "!42"
-                          url: intra.42.fr
+                          url: https://intra.42.fr
                       autofocus: true
                       placeholder: Type here to search from app1
                       new-tab: true
