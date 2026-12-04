@@ -57,9 +57,9 @@
                             <img src="{{ '{{ .JSON.String "img" }}' }}"></img>
                     - type: videos
                       channels:
-                        - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
-                        - UCBJycsmduvYEL83R_U4JriQ # Marques Brownlee
-                        - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
+                        - UChIs72whgZI9w6d6FhwGGHA # GamersNexus
+                        - UCi8C7TNs2ohrc6hnRQ5Sn2w # Kai Lentit
+                        - UCRYOj4DmyxhBVrdvbsUwmAA # optimum tech
                     - type: group
                       widgets:
                         - type: reddit
