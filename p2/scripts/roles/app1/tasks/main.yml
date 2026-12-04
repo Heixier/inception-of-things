@@ -46,12 +46,15 @@
                     - type: calendar
                       first-day-of-week: monday
                       timeout: 30s
+                    - type: custom-api
+                      title: Random Fact
+                      cache: 3h
+                      url: https://uselessfacts.jsph.pl/api/v2/facts/random
+                      template: >-
+                        <p class="size-h4 color-paragraph">
+                        {{ .JSON.String "text" }}</p>
                 - size: full
                   widgets:
-                    - type: html
-                      source: >-
-                        <p class="size-h1 color-primary text-center">Hello
-                        from {{ role_name }}/p>
                     - type: group
                       widgets:
                         - type: hacker-news
