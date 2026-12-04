@@ -68,12 +68,12 @@
                         - type: hacker-news
                         - type: lobsters
                         - type: custom-api
-                      title: xkcd
-                      cache: 2m
-                      url: https://xkcd.com/info.0.json
-                      template: |
-                        <body> {{ '{{ .JSON.String "title" }}' }}</body>
-                        <img src="{{ '{{ .JSON.String "img" }}' }}"></img>
+                          title: xkcd
+                          cache: 2m
+                          url: https://xkcd.com/info.0.json
+                          template: |
+                            <body> {{ '{{ .JSON.String "title" }}' }}</body>
+                            <img src="{{ '{{ .JSON.String "img" }}' }}"></img>
                     - type: videos
                       channels:
                         - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
