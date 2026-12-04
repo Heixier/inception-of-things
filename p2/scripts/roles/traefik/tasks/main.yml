@@ -5,6 +5,7 @@
     state: present
     delay: 10
     timeout: 120
+  become: true
 
 - name: k3s | Ensure Traefik is configured for HTTPS
   ansible.builtin.copy:
