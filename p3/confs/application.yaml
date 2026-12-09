@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wil-playground
+  namespace: dev
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/joshspacelai/inception-of-things_p3.git
+    targetRevision: HEAD
+    path: wil-playground
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wil-playground
