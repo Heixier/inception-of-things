@@ -39,6 +39,7 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
 
 #echo "-----Sync and deploy the app-----"
 #argocd app sync guestbook
+#***Need to add autosync***
 
 #echo "-----Check app deployment-----"
 #kubectl get pods -n dev
