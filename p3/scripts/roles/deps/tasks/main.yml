@@ -25,6 +25,7 @@
     autoremove: true
     state: present
     name:
+      - util-linux-extra  # for newgrp
       - docker-ce
       - docker-ce-cli
       - containerd.io
