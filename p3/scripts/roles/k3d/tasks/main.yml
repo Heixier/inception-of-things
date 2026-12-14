@@ -14,6 +14,7 @@
     - "{{ k3d_config_manifest }}"
     - "{{ k3d_argocd_helm_manifest }}"
     - "{{ k3d_custom_app_manifest }}"
+    - "{{ k3d_traefik_helm_config_manifest }}"
   notify: Delete cluster  # Only delete cluster if changes were made
 
 - name: meta | Flush handlers

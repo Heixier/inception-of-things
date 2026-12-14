@@ -11,9 +11,18 @@ spec:
     repoURL: https://github.com/Heixier/rsiah.git
     targetRevision: HEAD
     path: p3
+    directory:
+      recurse: true
   destination:
     server: https://kubernetes.default.svc  # same cluster
     namespace: dev  # deploy the app in dev namespace not argocd
   syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+    managedNamespaceMetadata:
+      labels:
+        app.kubernetes.io/part-of: iot
     syncOptions:
       - CreateNamespace=true
