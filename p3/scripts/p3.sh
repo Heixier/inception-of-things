@@ -3,7 +3,7 @@
 SCRIPT_DIR="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 || exit; pwd -P)"
 
 ensure_ansible_is_installed () {
-	if ! command ansible-playbook; then
+	if ! command -v ansible-playbook >/dev/null ; then
 		sudo apt update
 		sudo apt install ansible -y
 	fi
