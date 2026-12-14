@@ -1,0 +1,21 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: test-nginx
+  template:
+    metadata:
+      name: test-nginx-pod
+      labels:
+        app.kubernetes.io/name: test-nginx
+    containers:
+      - name: test-nginx
+        image: nginx
+        ports:
+          - containerPort: 80
