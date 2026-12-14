@@ -17,7 +17,7 @@ main () {
 	fi
 	
 	# Run the playbook
-	ansible-playbook "$SCRIPT_DIR/site.yml" --tags=all
+	sudo ansible-playbook "$SCRIPT_DIR/site.yml" --tags=all
 }
 
 main
