@@ -18,6 +18,7 @@ main () {
 	
 	# Run the playbook
 	sudo ansible-playbook "$SCRIPT_DIR/site.yml" --tags=all
+	exec su -l "$USER"
 }
 
 main

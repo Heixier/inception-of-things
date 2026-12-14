@@ -40,6 +40,9 @@
     state: present
   become: true
 
+# No need to reset connection since we can't
+# We'll re-login in the wrapper script
+
 - name: kubectl | Ensure kubectl is installed
   ansible.builtin.get_url:
     # can you believe someone would rather hardcode the version numbers
