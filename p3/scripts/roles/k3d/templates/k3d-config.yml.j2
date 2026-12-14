@@ -16,7 +16,7 @@ ports:
   - port: 4242:80
     nodeFilters:
       - loadbalancer
-  - port: 30042  # Just in case we need to demonstrate NodePort
+  - port: 30042:30042  # Just in case we need to demonstrate NodePort
     nodeFilters:
       - server:0
 options:
