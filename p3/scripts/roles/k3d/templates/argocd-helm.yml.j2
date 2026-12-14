@@ -1,1 +1,13 @@
 ---
+
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  repo: https://argoproj.github.io/argo-helm
+  chart: argo-cd
+  # no version pin because argocd helm discourages use of older releases
+  createNamespace: true
+  targetNamespace: argocd  # No need to create separate Namespace manifest then

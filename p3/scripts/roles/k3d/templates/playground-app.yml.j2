@@ -1,22 +1,19 @@
 ---
 
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Application
 metadata:
-  name: test-deployment
+  name: playground-app
+  namespace: argocd
 spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: test-nginx
-  template:
-    metadata:
-      name: test-nginx-pod
-      labels:
-        app.kubernetes.io/name: test-nginx
-    spec:
-      containers:
-        - name: test-nginx
-          image: nginx
-          ports:
-            - containerPort: 80
+  project: default
+  source:
+    repoURL: https://github.com/Heixier/rsiah.git
+    targetRevision: HEAD
+    path: p3
+  destination:
+    server: https://kubernetes.default.svc  # same cluster
+    namespace: dev  # deploy the app in dev namespace not argocd
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
