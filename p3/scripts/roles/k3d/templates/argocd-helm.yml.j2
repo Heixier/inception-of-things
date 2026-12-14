@@ -24,9 +24,13 @@ spec:
   #
   # If you want to change the password:
   # htpasswd -nbBC 12 "" 'password' | tr -d ':\n' | sed 's/$2y/$2a/'
+  # I shortened the reconciliation loop for the sake of evaluation
   valuesContent: |-
     configs:
       params:
         server.insecure: true
       secret:
         argocdServerAdminPassword: '$2a$12$g17WBL8KWP30zvMUgOm0Hu6UPMMsEfGI9Z0dB4fR9mZaheWkWAgBW'
+      cm:
+        timeout.reconciliation: "30s"
+        timeout.reconciliation.jitter: "15s"
