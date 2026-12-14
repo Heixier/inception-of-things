@@ -1,5 +1,5 @@
 ---
-- name: k3s | Ensure ConfigMap is created
+- name: k3s | Ensure ConfigMap is present and updated
   kubernetes.core.k8s:
     kubeconfig: "{{ g_k3s_config }}"
     state: present
@@ -94,6 +94,7 @@
                         {{ end }}
                         </ul>
                         {% endraw %}
+  notify: Restart Deployment
 
 - name: k3s | Ensure Glance deployment is ready
   kubernetes.core.k8s:
@@ -131,7 +132,6 @@
                   name: "{{ app1_configmap_name }}"
     wait: true
     wait_timeout: 500
-  notify: Restart Deployment
 
 - name: k3s | Ensure Glance networking is configured
   kubernetes.core.k8s:
