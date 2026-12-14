@@ -12,6 +12,13 @@ volumes:
   - volume: "{{ playbook_dir | dirname }}/confs/{{ k3d_custom_app_manifest }}:/var/lib/rancher/k3s/server/manifests/{{ k3d_custom_app_manifest }}"
     nodeFilters:
       - server:0
+ports:
+  - port: 4242:80
+    nodeFilters:
+      - loadbalancer
+  - port: 30042  # Just in case we need to demonstrate NodePort
+    nodeFilters:
+      - server:0
 options:
   kubeconfig:
     updateDefaultKubeconfig: true
