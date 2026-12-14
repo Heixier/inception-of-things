@@ -1,7 +1,7 @@
 ---
 
 - name: Delete cluster
-  ansible.builtin.command: "k3s delete cluster {{ k3d_cluster_name }}"
+  ansible.builtin.command: "k3d delete cluster {{ k3d_cluster_name }}"
   changed_when: true
   become: true
 
