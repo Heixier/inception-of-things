@@ -1,4 +1,9 @@
 ---
+- name: p3 | Ensure conf directory exists
+  ansible.builtin.file:
+    path: "{{ playbook_dir | dirname }}/confs"
+    state: directory
+    mode: "0755"
 
 - name: k3d | Ensure k3d manifests are templated
   ansible.builtin.template:
