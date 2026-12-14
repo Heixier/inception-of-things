@@ -1,0 +1,9 @@
+---
+
+- name: k3d | Create k3d cluster
+  ansible.builtin.command: >-
+    "k3d cluster create p3
+    --config {{ playbook_dir | dirname }}/
+    confs/k3d-config.yml"
+  changed_when: true
+  become: true

@@ -1,0 +1,11 @@
+---
+
+- name: Initialise machine for p2
+  hosts: all
+  roles:
+    - name: deps
+      role: deps
+      tags: ['always']
+    - name: k3d
+      role: k3d
+      tags: ['k3d']

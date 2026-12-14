@@ -1,0 +1,53 @@
+---
+
+- name: deb | Ensure docker repo source is configured
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/debian
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    architectures: amd64
+    signed_by: https://download.docker.com/linux/debian/gpg
+  become: true
+
+- name: apt | Ensure packages are updated
+  ansible.builtin.apt:
+    update_cache: true
+    clean: true
+    upgrade: safe
+    autoremove: true
+  become: true
+
+- name: apt | Ensure required packages are installed
+  ansible.builtin.apt:
+    autoclean: true
+    autoremove: true
+    state: present
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+  become: true
+
+# Not adding user to docker group as I don't know who to put in user field
+
+- name: kubectl | Ensure kubectl is installed
+  ansible.builtin.get_url:
+    # can you believe someone would rather hardcode the version numbers
+    # than deal with line too long linter errors?
+    url: https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl
+    dest: /usr/bin/kubectl
+    mode: "0755"
+    force: true
+  become: true
+
+- name: k3d | Ensure k3d is installed
+  ansible.builtin.get_url:
+    url: https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64
+    dest: /usr/bin/k3d
+    mode: "0755"
+    force: true
+  become: true
