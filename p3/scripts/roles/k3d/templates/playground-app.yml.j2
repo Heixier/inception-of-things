@@ -14,8 +14,9 @@ spec:
       name: test-nginx-pod
       labels:
         app.kubernetes.io/name: test-nginx
-    containers:
-      - name: test-nginx
-        image: nginx
-        ports:
-          - containerPort: 80
+    spec:
+      containers:
+        - name: test-nginx
+          image: nginx
+          ports:
+            - containerPort: 80
