@@ -4,12 +4,16 @@
     path: "{{ playbook_dir | dirname }}/confs"
     state: directory
     mode: "0755"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
 
 - name: k3d | Ensure k3d manifests are templated
   ansible.builtin.template:
     src: "{{ role_path }}/templates/{{ item }}.j2"
     dest: "{{ playbook_dir | dirname }}/confs/{{ item }}"
     mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
   loop:
     - "{{ k3d_config_manifest }}"
     - "{{ k3d_argocd_helm_manifest }}"
