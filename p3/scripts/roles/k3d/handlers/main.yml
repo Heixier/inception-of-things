@@ -6,8 +6,7 @@
   become: true
 
 - name: Create cluster
-  ansible.builtin.command: >-
-    "k3d cluster create {{ k3d_cluster_name }}
+  ansible.builtin.command: "k3d cluster create {{ k3d_cluster_name }}\
     --config {{ playbook_dir | dirname }}/\
     confs/{{ k3d_config_manifest }}"
   changed_when: true
