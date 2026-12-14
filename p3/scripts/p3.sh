@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Pls source this script so it doesn't exec into a child process pls thx
 SCRIPT_DIR="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 || exit; pwd -P)"
 
 ensure_ansible_is_installed () {
@@ -18,7 +19,7 @@ main () {
 	
 	# Run the playbook
 	sudo ansible-playbook "$SCRIPT_DIR/site.yml" --tags=all
-	exec su -l "$USER"
+	exec newgrp docker
 }
 
 main
