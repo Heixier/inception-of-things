@@ -32,17 +32,13 @@
       - docker-compose-plugin
   become: true
 
-- name: user | Get user id
-  ansible.builtin.set_fact:
-    deps_user_id: "{{ ansible_facts['user_id'] }}"
-
 - name: docker | Add user to docker group
   ansible.builtin.user:
-    name: "{{ deps_user_id }}"
+    name: "{{ ansible_user }}"
     append: true
     groups: docker
     state: present
-  become: true  # because this turns me into root :/
+  become: true  # because playbook runs with sudo :/
 
 # No need to reset connection since we can't
 # We'll re-login in the wrapper script
