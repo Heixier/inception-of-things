@@ -32,7 +32,13 @@
       - docker-compose-plugin
   become: true
 
-# Not adding user to docker group as I don't know who to put in user field
+- name: docker | Add user to docker group
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    append: true
+    groups: docker
+    state: present
+  become: true
 
 - name: kubectl | Ensure kubectl is installed
   ansible.builtin.get_url:
