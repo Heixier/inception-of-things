@@ -35,3 +35,17 @@
 
 - name: meta | Flush handlers
   ansible.builtin.meta: flush_handlers
+
+- name: hosts | Configure hosts file
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    line: "{{ item }}"
+    create: true
+    state: present
+    mode: "0644"
+    owner: root
+    group: root
+  become: true
+  loop:
+    - "127.0.1.1 {{ k3d_custom_app_url }}"
+    - "127.0.0.1 {{ k3d_argocd_custom_server_url }}"
