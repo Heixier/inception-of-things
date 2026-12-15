@@ -15,7 +15,7 @@ So, what are our necessary packages? Well, other than (obviously) [**k3d**](http
 - [![kubectl](https://img.shields.io/badge/kubectl-white?logo=kubernetes)](https://kubernetes.io/docs/reference/kubectl/) for Kubernetes
 - [![ansible](https://img.shields.io/badge/ansible-%23EE0000?logo=Ansible)](https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html#id10) for provisioning
 
-> :grey_exclamation: We don't strictly need [**ArgoCD CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/) as the combination of Docker CLI, kubectl, and ArgoCD's web UI is more than enough for this project, so it shall be skipped.
+> We don't strictly need [**ArgoCD CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/) as the combination of Docker CLI, kubectl, and ArgoCD's web UI is more than enough for this project, so it will be skipped.
 
 #### Script
 We need to bootstrap Ansible in order to continue with the rest of our provisioning, and for that we can write a small Bash script to first install Ansible before running our playbook. 
@@ -53,7 +53,8 @@ main
 This script is saved as [**p3.sh**](https://github.com/Heixier/inception-of-things/blob/rz/p3/scripts/p3.sh) in the p3 directory. In order to apply any group changes made by the script, run `newgrp docker`, `su -l $USER` or log out and log back in again.
 > Yes, you will need to install an additional package like `util-linux-extra` in order to run the `newgrp` command. I have included it in my Ansible playbook, however it is not strictly necessary as you can just log out and log in again to achieve the same effect.
 
-#### Instructions
+#### Installing dependencies
+Now that we have a script to bootstrap Ansible, we are still left with the rest of the dependencies to install. Thankfully, we can Ansible from now onwards, so we can easily view our changes at a glance. We'll go through each one by one:
 - To install docker, reference the [docker apt instructions](https://docs.docker.com/engine/install/debian/#install-using-the-repository) implement it using Ansible's [deb822_repository module](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html)
 
 
