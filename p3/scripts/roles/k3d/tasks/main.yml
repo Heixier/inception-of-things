@@ -39,6 +39,7 @@
 - name: hosts | Configure hosts file
   ansible.builtin.lineinfile:
     path: /etc/hosts
+    regexp: '.*{{ item }}'
     line: "{{ item }}"
     create: true
     state: present
@@ -47,5 +48,5 @@
     group: root
   become: true
   loop:
-    - "127.0.0.1 {{ k3d_custom_app_url }}"
-    - "127.0.0.1 {{ k3d_argocd_custom_server_url }}"
+    - "{{ k3d_custom_app_url }}"
+    - "{{ k3d_argocd_custom_server_url }}"

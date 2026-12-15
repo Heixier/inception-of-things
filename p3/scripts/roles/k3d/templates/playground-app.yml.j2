@@ -10,9 +10,9 @@ spec:
   source:
     repoURL: https://github.com/Heixier/rsiah.git
     targetRevision: HEAD
-    path: p3
+    path: p3/app
     directory:
-      recurse: true
+      recurse: false # nvm we create a new app
   destination:
     server: https://kubernetes.default.svc  # same cluster
     namespace: dev  # deploy the app in dev namespace not argocd

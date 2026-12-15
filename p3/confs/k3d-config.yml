@@ -1,0 +1,25 @@
+---
+
+apiVersion: k3d.io/v1alpha5
+kind: Simple  # Cluster when
+metadata:
+  name: p3
+servers: 1
+volumes:
+  - volume: "/home/rz/42/inception-of-things/p3/confs/argocd-helm.yml:/var/lib/rancher/k3s/server/manifests/argocd-helm.yml"
+    nodeFilters:
+      - server:0
+  - volume: "/home/rz/42/inception-of-things/p3/confs/playground-app.yml:/var/lib/rancher/k3s/server/manifests/playground-app.yml"
+    nodeFilters:
+      - server:0
+ports:
+  - port: 80:80
+    nodeFilters:
+      - loadbalancer
+  - port: 443:443
+    nodeFilters:
+      - loadbalancer
+options:
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
