@@ -13,12 +13,12 @@ volumes:
     nodeFilters:
       - server:0
 ports:
-  - port: 4242:80
+  - port: 80:80
     nodeFilters:
       - loadbalancer
-  - port: 30042:30042  # Just in case we need to demonstrate NodePort
+  - port: 443:443
     nodeFilters:
-      - server:0
+      - loadbalancer
 options:
   kubeconfig:
     updateDefaultKubeconfig: true
