@@ -12,6 +12,12 @@ volumes:
   - volume: "/home/rz/42/inception-of-things/p3/confs/playground-app.yml:/var/lib/rancher/k3s/server/manifests/playground-app.yml"
     nodeFilters:
       - server:0
+  - volume: "/home/rz/42/inception-of-things/p3/confs/argocd-app.yml:/var/lib/rancher/k3s/server/manifests/argocd-app.yml"
+    nodeFilters:
+      - server:0
+  - volume: "/home/rz/42/inception-of-things/p3/confs/traefik-https.yml:/var/lib/rancher/k3s/server/manifests/traefik-https.yml"
+    nodeFilters:
+      - server:0
 ports:
   - port: 80:80
     nodeFilters:

@@ -19,6 +19,7 @@
     - "{{ k3d_argocd_helm_manifest }}"
     - "{{ k3d_custom_app_manifest }}"
     - "{{ k3d_traefik_helm_config_manifest }}"
+    - "{{ k3d_argocd_custom_app_manifest }}"
   notify: Delete cluster  # Only delete cluster if changes were made
 
 - name: meta | Flush handlers
@@ -40,7 +41,7 @@
   ansible.builtin.lineinfile:
     path: /etc/hosts
     regexp: '.*{{ item }}'
-    line: "{{ item }}"
+    line: "127.0.0.1 {{ item }}"
     create: true
     state: present
     mode: "0644"
