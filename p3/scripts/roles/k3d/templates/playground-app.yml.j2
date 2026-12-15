@@ -1,0 +1,28 @@
+---
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: playground-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Heixier/rsiah.git
+    targetRevision: HEAD
+    path: p3/app
+    directory:
+      recurse: false # nvm we create a new app
+  destination:
+    server: https://kubernetes.default.svc  # same cluster
+    namespace: dev  # deploy the app in dev namespace not argocd
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+    managedNamespaceMetadata:
+      labels:
+        app.kubernetes.io/part-of: iot
+    syncOptions:
+      - CreateNamespace=true

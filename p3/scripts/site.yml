@@ -1,0 +1,13 @@
+---
+
+- name: Initialise machine for p3
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  roles:
+    - name: deps
+      role: deps
+      tags: ['always']
+    - name: k3d
+      role: k3d
+      tags: ['k3d']

@@ -1,0 +1,53 @@
+---
+- name: p3 | Ensure conf directory exists
+  ansible.builtin.file:
+    path: "{{ playbook_dir | dirname }}/confs"
+    state: directory
+    mode: "0755"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: k3d | Ensure k3d manifests are templated
+  ansible.builtin.template:
+    src: "{{ role_path }}/templates/{{ item }}.j2"
+    dest: "{{ playbook_dir | dirname }}/confs/{{ item }}"
+    mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+  loop:
+    - "{{ k3d_config_manifest }}"
+    - "{{ k3d_argocd_helm_manifest }}"
+    - "{{ k3d_custom_app_manifest }}"
+    - "{{ k3d_traefik_helm_config_manifest }}"
+    - "{{ k3d_argocd_custom_app_manifest }}"
+  notify: Delete cluster  # Only delete cluster if changes were made
+
+- name: meta | Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: k3d | Check if cluster is running
+  ansible.builtin.command: "k3d cluster get {{ k3d_cluster_name }}"
+  failed_when: false
+  register: k3d_cluster_running
+  changed_when: k3d_cluster_running.rc != 0
+  notify: Create cluster  # And only create cluster if it does not already exist
+  become: true
+  become_user: "{{ ansible_user }}"
+
+- name: meta | Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: hosts | Configure hosts file
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '.*{{ item }}'
+    line: "127.0.0.1 {{ item }}"
+    create: true
+    state: present
+    mode: "0644"
+    owner: root
+    group: root
+  become: true
+  loop:
+    - "{{ k3d_custom_app_url }}"
+    - "{{ k3d_argocd_custom_server_url }}"

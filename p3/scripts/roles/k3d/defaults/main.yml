@@ -1,0 +1,12 @@
+---
+
+k3d_cluster_name: p3
+k3d_config_manifest: k3d-config.yml
+k3d_argocd_helm_manifest: argocd-helm.yml
+k3d_argocd_custom_server_url: argocd.com
+k3d_argocd_custom_app_manifest: argocd-app.yml
+
+k3d_custom_app_manifest: playground-app.yml
+k3d_custom_app_url: p3.com
+
+k3d_traefik_helm_config_manifest: traefik-https.yml

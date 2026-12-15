@@ -1,5 +1,5 @@
 ---
-- name: k3s | Ensure manifests file is present
+- name: k3s | Ensure manifests directory has been created
   ansible.builtin.wait_for:
     path: /var/lib/rancher/k3s/server/manifests
     state: present
