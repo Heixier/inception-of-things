@@ -16,15 +16,16 @@ metadata:
 spec:
   repo: https://argoproj.github.io/argo-helm
   chart: argo-cd
-  # no version pin because argocd helm discourages use of older releases
   targetNamespace: argocd
-  createNamespace: false  # Does not support automatic creation of labels
+  createNamespace: false  # Does not support automatic creation of labels so we declare our own above instead
 
   # We'll use Traefik to terminate our TLS instead
   #
-  # If you want to change the password:
+  # If you want to make a new password:
   # htpasswd -nbBC 12 "" 'password' | tr -d ':\n' | sed 's/$2y/$2a/'
-  # I shortened the reconciliation loop for the sake of evaluation
+  #
+  # I shortened the reconciliation loop timings for the sake of evaluation
+  # So we don't have to stare at the screen for the default 3 minutes
   valuesContent: |-
     configs:
       params:
