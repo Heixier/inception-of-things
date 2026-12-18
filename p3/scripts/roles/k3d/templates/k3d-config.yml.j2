@@ -6,7 +6,7 @@ metadata:
   name: {{ k3d_cluster_name }}
 servers: 1
 volumes:
-  - volume: "{{ playbook_dir | dirname }}/confs:/var/lib/rancher/k3s/server/manifests"
+  - volume: "{{ playbook_dir | dirname }}/confs:/var/lib/rancher/k3s/server/manifests/{{ project_name }}"
     nodeFilters:
       - server:0
 ports:
