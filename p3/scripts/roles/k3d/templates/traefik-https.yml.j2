@@ -7,9 +7,6 @@ metadata:
 spec:
   valuesContent: |-
     ports:
-      websecure:
-        tls:
-          enabled: true
       web:
         http:
           redirections:
@@ -17,4 +14,3 @@ spec:
               to: websecure
               scheme: https
               permanent: true
-    

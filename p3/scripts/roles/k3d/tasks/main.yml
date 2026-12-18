@@ -4,16 +4,16 @@
     path: "{{ playbook_dir | dirname }}/confs"
     state: directory
     mode: "0755"
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_id'] }}"
 
 - name: k3d | Ensure k3d manifests are templated
   ansible.builtin.template:
     src: "{{ role_path }}/templates/{{ item }}.j2"
     dest: "{{ playbook_dir | dirname }}/confs/{{ item }}"
     mode: "0644"
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_id'] }}"
   loop:
     - "{{ k3d_config_manifest }}"
     - "{{ k3d_argocd_helm_manifest }}"
@@ -31,8 +31,6 @@
   register: k3d_cluster_running
   changed_when: k3d_cluster_running.rc != 0
   notify: Create cluster  # And only create cluster if it does not already exist
-  become: true
-  become_user: "{{ ansible_user }}"
 
 - name: meta | Flush handlers
   ansible.builtin.meta: flush_handlers

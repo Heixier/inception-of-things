@@ -6,16 +6,7 @@ metadata:
   name: {{ k3d_cluster_name }}
 servers: 1
 volumes:
-  - volume: "{{ playbook_dir | dirname }}/confs/{{ k3d_argocd_helm_manifest }}:/var/lib/rancher/k3s/server/manifests/{{ k3d_argocd_helm_manifest }}"
-    nodeFilters:
-      - server:0
-  - volume: "{{ playbook_dir | dirname }}/confs/{{ k3d_custom_app_manifest }}:/var/lib/rancher/k3s/server/manifests/{{ k3d_custom_app_manifest }}"
-    nodeFilters:
-      - server:0
-  - volume: "{{ playbook_dir | dirname }}/confs/{{ k3d_argocd_custom_app_manifest }}:/var/lib/rancher/k3s/server/manifests/{{ k3d_argocd_custom_app_manifest }}"
-    nodeFilters:
-      - server:0
-  - volume: "{{ playbook_dir | dirname }}/confs/{{ k3d_traefik_helm_config_manifest }}:/var/lib/rancher/k3s/server/manifests/{{ k3d_traefik_helm_config_manifest }}"
+  - volume: "{{ playbook_dir | dirname }}/confs:/var/lib/rancher/k3s/server/manifests/{{ project_name }}"
     nodeFilters:
       - server:0
 ports:

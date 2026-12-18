@@ -35,28 +35,41 @@
 
 - name: docker | Add user to docker group
   ansible.builtin.user:
-    name: "{{ ansible_user }}"
+    name: "{{ ansible_facts['user_id'] }}"
     append: true
     groups: docker
     state: present
-  become: true  # because playbook runs with sudo :/
+  become: true
 
-# No need to reset connection since we can't
-# We'll re-login in the wrapper script
+# As we can't reset connection due to running the playbook via localhost
+# You will need to update your login session manually later
 
-- name: kubectl | Ensure kubectl is installed
+- name: kubectl | Get version string
+  ansible.builtin.uri:
+    url: "{{ deps_version_string_url.kubectl }}"
+    return_content: true  # kubectl stores the string in the body contents
+  register:
+    deps_kubectl_version
+
+- name: kubectl | Ensure latest kubectl is installed
   ansible.builtin.get_url:
-    # can you believe someone would rather hardcode the version numbers
-    # than deal with line too long linter errors?
-    url: https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl
+    url: "https://dl.k8s.io/release/\
+          {{ deps_kubectl_version.content }}/bin/linux/amd64/kubectl"
     dest: /usr/bin/kubectl
     mode: "0755"
     force: true
   become: true
 
-- name: k3d | Ensure k3d is installed
+- name: k3d | Get version string
+  ansible.builtin.uri:
+    url: "{{ deps_version_string_url.k3d }}"
+  register:
+    deps_k3d_version
+
+- name: k3d | Ensure latest k3d version is installed
   ansible.builtin.get_url:
-    url: https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64
+    url: "https://github.com/k3d-io/k3d/releases/download/\
+          {{ deps_k3d_version.url | basename }}/k3d-linux-amd64"
     dest: /usr/bin/k3d
     mode: "0755"
     force: true
