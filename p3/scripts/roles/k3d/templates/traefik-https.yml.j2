@@ -8,4 +8,9 @@ spec:
   valuesContent: |-
     ports:
       web:
-        redirectTo: websecure
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true
