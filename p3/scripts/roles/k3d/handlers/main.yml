@@ -3,7 +3,6 @@
 - name: Delete cluster
   ansible.builtin.command: "k3d cluster delete {{ k3d_cluster_name }}"
   changed_when: true
-  become: true  # We don't know how the previous cluster was configured
 
 - name: Create cluster
   ansible.builtin.command: "k3d cluster create {{ k3d_cluster_name }}
