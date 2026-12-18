@@ -31,7 +31,6 @@
   register: k3d_cluster_running
   changed_when: k3d_cluster_running.rc != 0
   notify: Create cluster  # And only create cluster if it does not already exist
-  become_user: "{{ ansible_facts['user_id'] }}"
 
 - name: meta | Flush handlers
   ansible.builtin.meta: flush_handlers
