@@ -24,7 +24,7 @@ main () {
 	fi
 	
 	# Run the playbook
-	sudo ansible-playbook "$SCRIPT_DIR/site.yml" --tags=all -e "ansible_user=$USER"
+	ansible-playbook -K "$SCRIPT_DIR/site.yml" --tags=all -e "ansible_user=$USER"
 
 	# Run newgrp docker yourself; sourcing the script and running this with exec means errors 1HKO us
 }
