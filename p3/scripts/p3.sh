@@ -25,6 +25,7 @@ main () {
 	# Run the playbook
 	# Every user has a different password at the moment, so we'll need to prompt
 	# In future we may consider a username to password mapping via Ansible Vault
+	printf "Enter sudo password:\n"
 	ansible-playbook -K "$SCRIPT_DIR/site.yml" --tags=all
 
 	# Run newgrp docker yourself; sourcing the script and running this with exec means errors 1HKO us
