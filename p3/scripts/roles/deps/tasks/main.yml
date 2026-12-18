@@ -35,14 +35,14 @@
 
 - name: docker | Add user to docker group
   ansible.builtin.user:
-    name: "{{ ansible_user }}"
+    name: "{{ ansible_facts['user_id'] }}"
     append: true
     groups: docker
     state: present
   become: true
 
 # As we can't reset connection due to running the playbook via localhost
-# You will need to update your login session again
+# You will need to update your login session manually later
 
 - name: kubectl | Get version string
   ansible.builtin.uri:
