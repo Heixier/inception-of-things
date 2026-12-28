@@ -6,11 +6,17 @@ This is a project centred around Kubernetes (k3s), containerisation, and virtual
 > 
 > **Part 3:** Use k3d instead of Vagrant this time and set up ArgoCD to monitor a public repository and automatically update + deploy the simple, provided application inside.
 
+**Note:** in line with standard devops tools, we will use Ansible wherever possible for provisioning and its declarative, idempotent nature.
+
 # Part 1 (Vagrant k3s cluster)
 tbd jolai
 
 # Part 2 (k3d apps)
-TBD rsiah
+The three applications chosen were Glance, Excalidraw, and Memos. Vagrantfile is similar to the one in part 1, minus the agent node.  
+
+As before, Ansible is used for provisioning the Vagrant boxes. All Kubernetes manifests are declared in-line, using the Ansible [kubernetes.core.k8s](https://docs.ansible.com/projects/ansible/latest/collections/kubernetes/core/k8s_module.html) module.  
+
+In the next part, we will switch to using standalone manifests and leverage the automatic manifest deployment feature of k3s.
 
 # Part 3 (ArgoCD in k3d)
 ## Public manifest repository
