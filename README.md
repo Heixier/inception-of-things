@@ -4,18 +4,24 @@
 
 
 > :grey_exclamation: **Note:** This project was done inside an [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) VM. It should be compatible with Debian, but it currently not written for other distributions like CentOS, Arch, Rocky, Alpine, etc.
-
-## Getting started
-According to the instructions, we need to first
-> write a script to install all the necessary packages and tools during your defense
-
 ## Necessary packages
-So, what are our necessary packages? Well, other than (obviously) [**k3d**](https://k3d.io/stable/#requirements), we also need the following:
-- [![docker](https://img.shields.io/badge/docker-%23121212?style=for-the-badge&logo=docker&logoColor=%236172FF)](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) for k3d to run
-- [![kubectl](https://img.shields.io/badge/kubernetes-%23303030?style=for-the-badge&logo=kubernetes&logoColor=%23326CE5)](https://kubernetes.io/docs/reference/kubectl/) for Kubernetes
-- [![ansible](https://img.shields.io/badge/ansible-%23c21901?style=for-the-badge&logo=ansible&logoColor=black)](https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html#selecting-an-ansible-package-and-version-to-install) for provisioning
 
-> We don't strictly need [**ArgoCD CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/) as the combination of Docker CLI, kubectl, and ArgoCD's web UI is more than enough for this project, so it will be skipped.
+According to the instructions, we need to first `write a script to install all the necessary packages and tools during your defense`.  
+<details>
+	<Summary>Note on <b>git</b></Summary>
+	<br>
+	<ul>
+		<li>The <b>git</b> package will still need to be manually installed beforehand, as it does not come with current standard Ubuntu installs, and you need a way to get the install script on the system somehow or another.<br></li>
+		<li>You can bring a portable storage device with the script + git install step in order to bootstrap the system, but how do you <i>automatically</i> install such a thing without some kind of mechanical contraption?<br></li>
+		<li>You could also create a VirtualBox image with git pre-installed, that way you can start with git, but at that point you might as well also pre-install the entire project. The only thing stopping you would be some kind of moral boundary or self-imposed principle.<br></li>
+		<li>Therefore, the choice for this project is to <b>manually run <code>sudo apt install git</code></b>, because regardless of how you do it, git needs to be installed in order to even clone the repository for the evaluation, meaning git is outside of the project's scope.</li>
+	</ul>
+</details>
+
+We know we need (obviously) [**k3d**](https://k3d.io/stable/#requirements), which requires [**docker**](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository).   
+Then, in order to interact with our cluster, we will use [**kubectl**](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) and [**ansible**](https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html#selecting-an-ansible-package-and-version-to-install) for provisioning.
+
+> Optionally, you can install [**ArgoCD CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/) to control the ArgoCD server from the CLI, if you prefer, but it was not necessary in my case.
 
 ## Script
 We need to bootstrap Ansible in order to continue with the rest of our provisioning, and for that we can write a small Bash script to first install Ansible before running our playbook. 
@@ -54,13 +60,12 @@ This script is saved as [**p3.sh**](https://github.com/Heixier/inception-of-thin
 > :bulb: You may need to install an additional package like `util-linux-extra` in order to run the `newgrp` command. I have included it in my playbook, however it is not strictly necessary as you can just log out and log in again to achieve the same effect.
 
 #### Installing dependencies
-Now that Ansible is installed, we can proceed with the next steps using Ansible modules. I've written mine with two roles (deps and k3d), but it is entirely preference and you can split your playbook/tasks any way you like.
+Now that Ansible is installed, we can use it to configure and install everything else we need.
 
 #### Docker
-Let's start with installing docker. For ease of maintenance, we'll use the package manager route. Let's take a look at the [Docker documentation](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) to get started.  
+Let's start with installing docker. For ease of maintainance, we'll use the package manager route. Let's take a look at the [Docker documentation](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) to get started.  
 
-
-Hmm... seems like it wants us to paste a sequence of commands:  
+The instructions provide us with a Bash script:  
 ```bash
 # Add Docker's official GPG key:
 sudo apt update
@@ -81,26 +86,36 @@ EOF
 
 sudo apt update
 ```
-While we could run Ansible's `ansible.builtin.shell` module and have Ansible run it as is, when using Ansible, it is best practice to use modules whenever possible, as it allows us to fully lean into the declarative, idempotent nature and thus full power of Ansible. It also allows much easier `changed` state tracking.  
+While we could run Ansible's `ansible.builtin.shell` module and have Ansible run it as is, when using Ansible, it is [best to use modules whenever available](https://www.reddit.com/r/ansible/comments/11cgq88/should_i_use_builtin_modules_over_commandshell/).  
 Let's break it down one section at a time.
 ```
-1 sudo apt update
-2 sudo apt install ca-certificates curl
-3 sudo install -m 0755 -d /etc/apt/keyrings
-4 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-5 sudo chmod a+r /etc/apt/keyrings/docker.asc
+1 sudo apt update  
+
+2 sudo apt install ca-certificates curl  
+
+3 sudo install -m 0755 -d /etc/apt/keyrings  
+
+4 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc   
+
+5 sudo chmod a+r /etc/apt/keyrings/docker.asc  
 ```
-In order to decide what we need, let's take a look at each line to see we're trying to achieve here:  
+In order to decide what we need, let's investigate each line to try and find out what we're trying to achieve here:  
+```
+1 This first part wants to update our package repository. Why?   
 
+2 I see, it's because we want to install the latest ca-certificate and `curl` packages. But what do we need them for?  
 
-- **1:** This first part wants to update our package repository. Why   
-- **2:** I see, it's because we want to install the latest `ca-certificate` and `curl` packages. But what do we need them for?  
-- **3:** Before that, we ensure that the folder `/etc/apt/keyrings` exists with the proper permissions. Why?  
-- **4:** Now we use `curl` to download a file from `https://download.docker.com/linux/ubuntu/gpg`. The `-o` flag indicates a specific destination for the output, and that destination is in... `/etc/apt/keyrings`! That explains both `curl` and the previous step.
-- **5:** Lastly, we use `chmod` to add read permissions to the file we just downloaded. This explains `ca-certificates`. We both need to read and verify our keys.
+3 Before that, we ensure that the folder /etc/apt/keyrings exists with the proper permissions. Why?  
 
+4 Now we use `curl` to download a file from https://download.docker.com/linux/ubuntu/gpg.  
+  The `-o` flag indicates a specific destination for the output, and that destination is in... /etc/apt/keyrings!  
+  That explains both step 2 and 3.
+
+5 Lastly, we use `chmod` to add read permissions to the file we just downloaded. 
+  This explains `ca-certificates`. We both need to read and verify our keys.
+```
 ##### Analysis
-So, to simplify, we want to **download a key from a specific url, into a specific folder, and ensure it has at least read permissions**.  
+So, in conclusion, we want to **download a file from a specific url, into a specific location, and ensure it has at least read permissions**.  
 Thankfully, Ansible has a module called [ansible.builtin.get_url](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html) that does all of that for us.  
 
 Line 4 runs `curl` with the 
