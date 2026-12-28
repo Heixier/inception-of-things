@@ -1,8 +1,11 @@
 # Introduction
-This is a project centred around Kubernetes (k3s), containerisation, and virtualisation. It involves nested VMs, containers, and GitOps. It is broken down into three parts:
+This is a project centred around Kubernetes (k3s), containerisation, and virtualisation. It includes nested virtualisation, containerisation, and GitOps. It is broken down into three parts:
 > **Part 1:** Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-configured virtual machines for each node.
+> 
 > **Part 2:** Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-configured virtual machine.
+> 
 > **Part 3:** Use k3d instead of Vagrant this time and set up ArgoCD to monitor a public repository and automatically update + deploy the simple, provided application inside.
+
 # Part 1 (Vagrant k3s cluster)
 tbd jolai
 
@@ -15,10 +18,10 @@ This is the public repository containing the manifests ArgoCD will be configured
 
 [![rsiah](https://img.shields.io/badge/github-rsiah-%23007fff?logo=github)](https://github.com/Heixier/rsiah)
 
-> :grey_exclamation: This project was done inside an [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) VM. It is compatible with similar Debian versions e.g. trixie, but not other distributions like CentOS, Arch, Rocky, Alpine, etc.
+> :grey_exclamation: This project was done inside an [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) virtual machine (VirtualBox). It is compatible with similar Debian versions e.g. trixie, but not other distributions like CentOS, Arch, Rocky, Alpine, etc.
 ## Necessary packages
 
-According to the instructions, we need to first `write a script to install all the necessary packages and tools during your defense`.  
+According to the pdf, we need to `"write a script to install all the necessary packages and tools during your defense"`.  
 <details>
 	<Summary>Note on <b>git</b></Summary>
 	<br>
@@ -30,8 +33,10 @@ According to the instructions, we need to first `write a script to install all t
 	</ul>
 </details>
 
-We know we need (obviously) [**k3d**](https://k3d.io/stable/#requirements), which requires [**docker**](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository).   
-Then, in order to interact with our cluster, we will use [**kubectl**](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) and [**ansible**](https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html#selecting-an-ansible-package-and-version-to-install) for provisioning.
+We know we need (obviously) [**k3d**](https://k3d.io/stable/#requirements), which requires [**docker**](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository).  
+
+Then, in order to interact with our cluster, we need [**kubectl**](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/).  
+For provisioning, we will use [**ansible**](https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html#selecting-an-ansible-package-and-version-to-install).  
 
 > Optionally, you can install [**ArgoCD CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/) to control the ArgoCD server from the CLI, if you prefer, but it was not necessary in my case.
 
