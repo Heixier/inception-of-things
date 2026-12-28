@@ -177,7 +177,7 @@ Let's see how we configure it:
 > For that, we can use the very *apt*ly-named Ansible [ansible.builtin.deb822_repository](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html) module to ensure the file exists and is correct.
 
 #### Solution
-In conclusion:
+Summary:
 
 1. We download a key and install it at specific location
 2. We create a deb822 sources file and point its "Signed-By" section to the location of that key we installed
