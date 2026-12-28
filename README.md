@@ -60,7 +60,7 @@ This script is saved as [**p3.sh**](https://github.com/Heixier/inception-of-thin
 > :bulb: You may need to install an additional package like `util-linux-extra` in order to run the `newgrp` command. I have included it in my playbook, however it is not strictly necessary as you can just log out and log in again to achieve the same effect.
 
 #### Installing dependencies
-Now that Ansible is installed, we can use it to configure and install everything else we need.
+Now that Ansible is installed, we can use it to configure and install everything else we need. For the first example, I will break down every step in order to demonstrate how I think about the process.
 
 #### Docker
 Let's start with installing docker. For ease of maintainance, we'll use the package manager route. Let's take a look at the [Docker documentation](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) to get started.  
@@ -87,44 +87,215 @@ EOF
 sudo apt update
 ```
 While we could run Ansible's `ansible.builtin.shell` module and have Ansible run it as is, when using Ansible, it is [best to use modules whenever available](https://www.reddit.com/r/ansible/comments/11cgq88/should_i_use_builtin_modules_over_commandshell/).  
-Let's break it down one section at a time.
+
+##### Part 1
+Let's take a look at the first half:
 ```
-1 sudo apt update  
+1. sudo apt update  
 
-2 sudo apt install ca-certificates curl  
+2. sudo apt install ca-certificates curl  
 
-3 sudo install -m 0755 -d /etc/apt/keyrings  
+3. sudo install -m 0755 -d /etc/apt/keyrings  
 
-4 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc   
+4. sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc   
 
-5 sudo chmod a+r /etc/apt/keyrings/docker.asc  
+5. sudo chmod a+r /etc/apt/keyrings/docker.asc  
 ```
-In order to decide what we need, let's investigate each line to try and find out what we're trying to achieve here:  
+In order to decide what we need, we should investigate each line to see what we're trying to do first:  
 ```
-1 This first part wants to update our package repository. Why?   
+1. This first part wants to update our package repository. Why?   
 
-2 I see, it's because we want to install the latest ca-certificate and `curl` packages. But what do we need them for?  
+2. I see, it's because we want to install the latest ca-certificate and `curl` packages. But what do we need them for?  
 
-3 Before that, we ensure that the folder /etc/apt/keyrings exists with the proper permissions. Why?  
+3. Before that, we ensure that the folder /etc/apt/keyrings exists with the proper permissions. Why?  
+   By the way, if a directory does not have execute permissions, you cannot cd into it without being root.
+   The more you know~
 
-4 Now we use `curl` to download a file from https://download.docker.com/linux/ubuntu/gpg.  
-  The `-o` flag indicates a specific destination for the output, and that destination is in... /etc/apt/keyrings!  
-  That explains both step 2 and 3.
+4. Now we use `curl` to download a file from https://download.docker.com/linux/ubuntu/gpg.  
+   The `-o` flag indicates a specific destination for the output, and that destination is in... /etc/apt/keyrings!  
+   That explains both step 2 and 3:  
+   We need a way to download files from the internet, and we need to ensure the destination folder exists.
 
-5 Lastly, we use `chmod` to add read permissions to the file we just downloaded. 
-  This explains `ca-certificates`. We both need to read and verify our keys.
+5. Lastly, we use `chmod` to add read permissions to the file we just downloaded. 
+   This explains `ca-certificates`. We both need to read and verify our keys.
 ```
-##### Analysis
-So, in conclusion, we want to **download a file from a specific url, into a specific location, and ensure it has at least read permissions**.  
-Thankfully, Ansible has a module called [ansible.builtin.get_url](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html) that does all of that for us.  
+> :bulb: In conclusion, we want to **download a file from a specific url, into a specific location, and ensure it has at least write permissions**.  
+> We find that the Ansible [ansible.builtin.get_url](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html) module does exactly that. Just remember it for now, we'll get to it later.
 
-Line 4 runs `curl` with the 
+##### Part 2
+So now we have a file on our system, and we know it is a key, but how and where is it used? Let's take a look at the next half:
+```
+1. sudo tee /etc/apt/sources.list.d/docker.sources <<EOF  
 
-- To install docker, reference the [docker apt instructions](https://docs.docker.com/engine/install/debian/#install-using-the-repositoryeee implement it using Ansible's [deb822_repository module](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html)
+2. Types: deb  
 
+3. URIs: https://download.docker.com/linux/ubuntu  
 
-- Use Ansible's [get_url_module](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html) to install both [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-kubectl-binary-with-curl-on-linux) and [k3d](https://github.com/k3d-io/k3d/releases) binaries using stable compatible versions to somewhere on PATH like `/usr/local/bin` 
+4. Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")  
 
+5. Components: stable  
+
+6. Architectures: $(dpkg --print-architecture)  
+
+7. Signed-By: /etc/apt/keyrings/docker.asc  
+
+8 EOF
+```
+If you are familiar with modern Ubuntu/Debian distributions, the contents in this heredoc should strike you quite familiar: it's the [deb822 repository](https://repolib.readthedocs.io/en/latest/deb822-format.html) format!  
+Let's see how we configure it:
+```
+1. It seems like we're trying to create/write to a file at /etc/apt/sources.list.d/docker.sources using tee and a heredoc. 
+   This should be where our repository file will sit. We also see that the name is "docker" with the .sources extension.
+
+2. It's a standard deb package type, nothing to write home about.  
+
+3. This specifies the URL of the repository at https://download.docker.com/linux/ubuntu. 
+   By the way, you can just paste the link into your browser to see what's inside.  
+   We also see that it is inside the subdirectory [..]/linux/ubuntu.
+   If you reference the docs, you will find other subdirectories, like [..]/linux/debian.  
+   Make sure you use the right one!
+
+4. Looks pretty complex, let's take it one command at a time.
+   It seems like whatever we are looking for is inside the /etc/os-release file.  
+   We also want to get the value from UBUNTU_CODENAME (or VERSION_CODENAME if UBUNTU_CODENAME is not defined). 
+   Looking at my /etc/os-release file on Ubuntu 26.10, both values are set to "stonking". 
+   So, all we're trying to do is get our version codename, e.g. for Debian you might get something like "trixie" instead.
+
+5. Target the stable version, again, nothing to write home about.
+
+6. Again, when in doubt, try the command yourself. In my case, I am on an amd64 (Intel 13700K) platform. 
+   This prints our CPU architecture, if you are on a Mac you might get something like arm64 instead.
+
+7. The key location seems familiar... this is where we would have installed the key in the previous half!
+   So all we need is for this to point to the key, wherever it is.
+
+8. That's just the end of our heredoc, and all the information we need.
+```
+> :bulb: In conclusion, we want to **create a deb822 sources file and fill in the correct parameters for docker's package repository**.  
+> For that, we can use the very *apt*ly-named Ansible [ansible.builtin.deb822_repository](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html) module to ensure the file exists and is correct.
+
+##### Solution
+In conclusion:
+
+1. We download a key and install it at specific location
+2. We create a deb822 sources file and point its "Signed-By" section to the location of that key we installed
+
+Alright, let's start with the first step, remember we can use [ansible.builtin.get_url](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html):
+> :warning: Don't follow along just yet, you'll see why later!
+> Remember, after ensuring the target directory exists, we need to  
+> **1. download a file from a specific url,  
+> 2. into a specific location,  
+> 3. and ensure it has at least write permissions**  
+```
+- name: apt | Ensure keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings  # Specify the directory's path
+    state: directory  # Ensure the directory exists
+    mode: '0755'  # Ensure the correct permissions provided to us
+  become: true  # /etc/apt is typically owned by root; this gives us privilege escalation
+
+- name: apt | Ensure docker repository's key is in the correct location
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg  # 1. Specify the URL
+    dest: /etc/apt/keyrings/docker.asc  # 2. Specify download location
+    mode: '0644'  # 3. Ensure it has at least write permissions
+  become: true
+```
+
+Now, for the next step, we will need to match our parameters with the instructions from docker. All you need to do is match line by line:
+```
+- name: deb | Ensure docker repo source is configured
+  ansible.builtin.deb822_repository:
+    name: docker  # We get this from the docker.sources filename
+    types: deb  
+    uris: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}"  # Specify the distribution
+    suites: "{{ ansible_facts['distribution_release'] }}"  # Version codename
+    components: stable
+    architectures: amd64  # If you prefer to use Ansible facts, you can use vars to map 'x86_64' to 'amd64'
+    signed_by: /etc/apt/keyrings/docker.asc  # The absolute path to our key
+  become: true
+```
+> :bulb: Ansible can [automatically gather facts](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_vars_facts.html) about the target environment.  
+> It is often more flexible and readable than in-line Bash scripts, and I recommend trying to use it whenever possible.
+
+> :exclamation: All that said, there is something we should draw our attention to:  
+> If we look at the [ansible.builtin.deb822_repository](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html) module, we see something very incredible in the `signed_by` parameter's description:
+> Either a **URL** to a GPG key, absolute path to a keyring file, one or more fingerprints of keys either in the trusted.gpg keyring or in the keyrings in the trusted.gpg.d/ directory, or an ASCII armored GPG public key block.
+
+Hold on, did it say you could **use a URL** instead of an absolute path? That means we don't need the first part (downloading the key) at all; we just need one module:
+
+```
+- name: deb | Ensure docker repo source is configured
+  ansible.builtin.deb822_repository:
+    name: docker <- we get this from the docker.sources filename
+    types: deb
+    uris: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}"
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    architectures: amd64
+    signed_by: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}/gpg"  # Direct URL!
+  become: true
+```
+That's all we need for docker, now we can move on to the rest of our dependencies.  
+I won't go into as much detail for the rest, as the thought process is largely the same.
+#### kubectl and k3d
+The easiest way to install these programs is to download their binaries directly. Remember which Ansible module is used to download files? 
+Anyway, how do we know what the latest version to download is?
+
+Look carefully at the [kubectl binary installation instructions](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-kubectl-binary-with-curl-on-linux) and the [k3d installation instructions](https://k3d.io/stable/#installation).  
+Do you see where the script gets the version number? Can we also get that same information?
+> :bulb: You are free to hardcode the version numbers if you want, unless your project drags on for years, it is unlikely you will run into any issues.
+>   
+> However, for those who are curious, I recommend trying to replicate the install scripts
+>   
+> **Hint** You can use the Ansible [ansible.builtin.uri](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/uri_module.html) module to directly [register](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_variables.html#registering-variables) variables from links.
+
+<details>
+	<summary><b>SOLUTION SPOILER</b></summary>
+	<ol>
+		<li>
+			<p>
+				The first one is very easy, the command is <code> curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"</code><br>
+				We see a curl command where the version string should be. Running the command gives us the latest version string.  
+			</p>
+		</li>
+		<li>
+			<p>
+				This second one, however, is quite a bit more tricky. It does not provide us with a direct command. Rather, it runs a script from the internet.<br>
+				First, we need to see what the script is doing, a simple curl command or opening it in a browser will let us see the script.<br>
+				From there, we try and find how it fetches the latest version number.<br>
+				You should find a function like this:
+				<pre><code> 
+# checkLatestVersion grabs the latest version string from the releases
+checkLatestVersion() {
+  local latest_release_url="$REPO_URL/releases/latest"
+  if type "curl" > /dev/null; then
+    TAG=$(scurl -Ls -o /dev/null -w %{url_effective} $latest_release_url | grep -oE "[^/]+$" )
+  elif type "wget" > /dev/null; then
+    TAG=$(wget $latest_release_url --server-response -O /dev/null 2>&1 | awk '/^\s*Location: /{DEST=$2} END{ print DEST}' | grep -oE "[^/]+$")
+  fi
+  if [[ "$DEBUG" == "true" ]]; then
+    echo "Resolved latest tag: <$TAG>" >&2
+  fi
+  if [[ "$TAG" == "latest" ]]; then
+    echo "Failed to get the latest version for $REPO_URL"
+    exit 1
+  fi
+}
+				</pre></code>
+				Of course, not all the information you need is in this code snippet, in order to fill in all the variables, you will need to look at the rest of the script.<br>
+				I will leave this as an exercise for the reader, if you have gotten this far, I believe you can figure it out 😏<br>
+				<b>Hint:</b> Take note of any redirects when you navigate to the latest release url.<br>
+				<b>Hintt:</b> Play around with the uri module to see what information it registers.<br>
+				<b>Hinttt:</b> Try and see what methods and filters you can use on Ansible variables.
+			</p>
+		</li>
+	</ol>
+</details>
+
+> ⚠️ If you give up, you can take a look at [my solution](https://github.com/Heixier/inception-of-things/blob/main/p3/scripts/roles/deps/tasks/main.yml), but the solution is probably a lot shorter and simpler than you would expect, so please keep trying!
+
+#### k3d 
 
 - Use the [k3d config file](https://k3d.io/v5.8.3/usage/configfile/#all-options-example) to add the [ArgoCD Helm chart](https://github.com/argoproj/argo-helm) and the ArgoCD [Application](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) manifests as volumes into [/var/lib/rancher/k3s/server/manifests](https://docs.k3s.io/installation/packaged-components) so k3s will automatically load them
 
