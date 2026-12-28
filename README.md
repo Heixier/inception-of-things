@@ -1,9 +1,10 @@
 # Part 3 (k3d and ArgoCD)
 ## Public manifest repository
+This is the public repository containing the manifests ArgoCD will be configured to track:  
+
 [![rsiah](https://img.shields.io/badge/github-rsiah-%23007fff?logo=github)](https://github.com/Heixier/rsiah)
 
-
-> :grey_exclamation: **Note:** This project was done inside an [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) VM. It should be compatible with Debian, but it currently not written for other distributions like CentOS, Arch, Rocky, Alpine, etc.
+> :grey_exclamation: This project was done inside an [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) VM. It is compatible with similar Debian versions e.g. trixie, but not other distributions like CentOS, Arch, Rocky, Alpine, etc.
 ## Necessary packages
 
 According to the instructions, we need to first `write a script to install all the necessary packages and tools during your defense`.  
@@ -23,12 +24,13 @@ Then, in order to interact with our cluster, we will use [**kubectl**](https://k
 
 > Optionally, you can install [**ArgoCD CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/) to control the ArgoCD server from the CLI, if you prefer, but it was not necessary in my case.
 
-## Script
+## Bootstrap
+### [![Ansible](https://img.shields.io/badge/ansible-installation-grey?style=for-the-badge&logo=ansible&logoColor=%23EE0000&labelColor=black)](https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html#selecting-an-ansible-package-and-version-to-install)
 We need to bootstrap Ansible in order to continue with the rest of our provisioning, and for that we can write a small Bash script to first install Ansible before running our playbook. 
 ```bash
 #!/bin/bash
 
-SCRIPT_DIR="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 || exit; pwd -P)"
+SCRIPT_DIR="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 || exit; pwd -P)"w
 
 warn_if_user_is_root () {
 	if [[ "$EUID" -eq 0 ]]; then
@@ -59,10 +61,10 @@ main
 This script is saved as [**p3.sh**](https://github.com/Heixier/inception-of-things/blob/main/p3/scripts/p3.sh) in the p3 directory. In order to apply any group changes made by the script, run `newgrp docker`, `su -l $USER` or log out and log back in again.
 > :bulb: You may need to install an additional package like `util-linux-extra` in order to run the `newgrp` command. I have included it in my playbook, however it is not strictly necessary as you can just log out and log in again to achieve the same effect.
 
-#### Installing dependencies
+## Installing the rest
 Now that Ansible is installed, we can use it to configure and install everything else we need. For the first example, I will break down every step in order to demonstrate how I think about the process.
 
-#### Docker
+### [![Docker](https://img.shields.io/badge/docker-installation-grey?style=for-the-badge&logo=docker&logoColor=%236172FF&labelColor=black)](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository)
 Let's start with installing docker. For ease of maintainance, we'll use the package manager route. Let's take a look at the [Docker documentation](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) to get started.  
 
 The instructions provide us with a Bash script:  
@@ -88,7 +90,7 @@ sudo apt update
 ```
 While we could run Ansible's `ansible.builtin.shell` module and have Ansible run it as is, when using Ansible, it is [best to use modules whenever available](https://www.reddit.com/r/ansible/comments/11cgq88/should_i_use_builtin_modules_over_commandshell/).  
 
-##### Part 1
+#### Part 1
 Let's take a look at the first half:
 ```
 1. sudo apt update  
@@ -122,7 +124,7 @@ In order to decide what we need, we should investigate each line to see what we'
 > :bulb: In conclusion, we want to **download a file from a specific url, into a specific location, and ensure it has at least write permissions**.  
 > We find that the Ansible [ansible.builtin.get_url](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html) module does exactly that. Just remember it for now, we'll get to it later.
 
-##### Part 2
+#### Part 2
 So now we have a file on our system, and we know it is a key, but how and where is it used? Let's take a look at the next half:
 ```
 1. sudo tee /etc/apt/sources.list.d/docker.sources <<EOF  
@@ -174,7 +176,7 @@ Let's see how we configure it:
 > :bulb: In conclusion, we want to **create a deb822 sources file and fill in the correct parameters for docker's package repository**.  
 > For that, we can use the very *apt*ly-named Ansible [ansible.builtin.deb822_repository](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html) module to ensure the file exists and is correct.
 
-##### Solution
+#### Solution
 In conclusion:
 
 1. We download a key and install it at specific location
@@ -238,7 +240,7 @@ Hold on, did it say you could **use a URL** instead of an absolute path? That me
 ```
 That's all we need for docker, now we can move on to the rest of our dependencies.  
 I won't go into as much detail for the rest, as the thought process is largely the same.
-#### kubectl and k3d
+### [![kubectl and k3d](https://img.shields.io/badge/kubectl%20%7C%20k3d-Installation-grey?style=for-the-badge&logo=kubernetes&logoColor=%23326CE5&labelColor=black)](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)
 The easiest way to install these programs is to download their binaries directly. Remember which Ansible module is used to download files? 
 Anyway, how do we know what the latest version to download is?
 
@@ -295,12 +297,10 @@ checkLatestVersion() {
 
 > ⚠️ If you give up, you can take a look at [my solution](https://github.com/Heixier/inception-of-things/blob/main/p3/scripts/roles/deps/tasks/main.yml), but the solution is probably a lot shorter and simpler than you would expect, so please keep trying!
 
-#### k3d 
+### [![ArgoCD](https://img.shields.io/badge/argocd-installation-grey?style=for-the-badge&logo=argo&logoColor=%23EF7B4D&labelColor=black)](https://github.com/argoproj/argo-helm)
+Use the [k3d config file](https://k3d.io/v5.8.3/usage/configfile/#all-options-example) to add the [ArgoCD Helm chart](https://github.com/argoproj/argo-helm) and the ArgoCD [Application](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) manifests as volumes into [/var/lib/rancher/k3s/server/manifests](https://docs.k3s.io/installation/packaged-components) so k3s will automatically load them  
 
-- Use the [k3d config file](https://k3d.io/v5.8.3/usage/configfile/#all-options-example) to add the [ArgoCD Helm chart](https://github.com/argoproj/argo-helm) and the ArgoCD [Application](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) manifests as volumes into [/var/lib/rancher/k3s/server/manifests](https://docs.k3s.io/installation/packaged-components) so k3s will automatically load them
+Configure the ArgoCD [Helm chart](https://docs.k3s.io/add-ons/helm) by referencing the [argo-cd chart documentation](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd). Keep in mind that values in quotes means everything in the quotes is the name of the key itself.  
 
-
-- Configure the ArgoCD [Helm chart](https://docs.k3s.io/add-ons/helm) by referencing the [argo-cd chart documentation](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd). Keep in mind that values in quotes means everything in the quotes is the name of the key itself.
-
-
-- Configure Ingress just like in p2 for both argocd-server service and our app's service, if you want to use NodePort directly make sure the port (for docker/k3d) was configured earlier in the k3d config file. However, it is strongly recommended to use the load balancer
+### [![Optional HTTPS](https://img.shields.io/badge/(optional)%20HTTPS-installation-grey?style=for-the-badge&logo=traefikproxy&logoColor=%2324A1C1&labelColor=black)](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https)
+Configure Ingress just like in p2 for both argocd-server service and our app's service, if you want to use NodePort directly make sure the port (for docker/k3d) was configured earlier in the k3d config file. However, it is strongly recommended to use the load balancer (otherwise you might as well just disable traefik to save performance).  
