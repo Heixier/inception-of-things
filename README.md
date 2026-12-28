@@ -1,4 +1,15 @@
-# Part 3 (k3d and ArgoCD)
+# Introduction
+This is a project centred around Kubernetes (k3s), containerisation, and virtualisation. It involves nested VMs, containers, and GitOps. It is broken down into three parts:
+> **Part 1:** Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-configured virtual machines for each node.
+> **Part 2:** Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-configured virtual machine.
+> **Part 3:** Use k3d instead of Vagrant this time and set up ArgoCD to monitor a public repository and automatically update + deploy the simple, provided application inside.
+# Part 1 (Vagrant k3s cluster)
+tbd jolai
+
+# Part 2 (k3d apps)
+TBD rsiah
+
+# Part 3 (ArgoCD in k3d)
 ## Public manifest repository
 This is the public repository containing the manifests ArgoCD will be configured to track:  
 
