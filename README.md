@@ -222,9 +222,10 @@ Now, for the next step, we will need to match our parameters with the instructio
 
 > :exclamation: All that said, there is something we should draw our attention to:  
 > If we look at the [ansible.builtin.deb822_repository](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/deb822_repository_module.html) module, we see something very incredible in the `signed_by` parameter's description:
-> Either a **URL** to a GPG key, absolute path to a keyring file, one or more fingerprints of keys either in the trusted.gpg keyring or in the keyrings in the trusted.gpg.d/ directory, or an ASCII armored GPG public key block.
+> 
+> "Either a **URL** to a GPG key, absolute path to a keyring file, one or more fingerprints of keys either in the trusted.gpg keyring or in the keyrings in the trusted.gpg.d/ directory, or an ASCII armored GPG public key block."
 
-Hold on, did it say you could **use a URL** instead of an absolute path? That means we don't need the first part (downloading the key) at all; we just need one module:
+Hold on, did it say you could **use a URL** instead of an absolute path? That means we don't need the first part (downloading the key) at all (what a waste of time)! We just need one module:
 
 ```
 - name: deb | Ensure docker repo source is configured
@@ -297,10 +298,33 @@ checkLatestVersion() {
 
 > ⚠️ If you give up, you can take a look at [my solution](https://github.com/Heixier/inception-of-things/blob/main/p3/scripts/roles/deps/tasks/main.yml), but the solution is probably a lot shorter and simpler than you would expect, so please keep trying!
 
-### [![ArgoCD](https://img.shields.io/badge/argocd-installation-grey?style=for-the-badge&logo=argo&logoColor=%23EF7B4D&labelColor=black)](https://github.com/argoproj/argo-helm)
-Use the [k3d config file](https://k3d.io/v5.8.3/usage/configfile/#all-options-example) to add the [ArgoCD Helm chart](https://github.com/argoproj/argo-helm) and the ArgoCD [Application](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) manifests as volumes into [/var/lib/rancher/k3s/server/manifests](https://docs.k3s.io/installation/packaged-components) so k3s will automatically load them  
+### k3d config
 
-Configure the ArgoCD [Helm chart](https://docs.k3s.io/add-ons/helm) by referencing the [argo-cd chart documentation](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd). Keep in mind that values in quotes means everything in the quotes is the name of the key itself.  
+We also need to create a [k3d config file](https://k3d.io/v5.8.3/usage/configfile/#all-options-example)—basically a glorified Dockerfile. Remember that k3d is just a docker wrapper for k3s, and k3d configuration is mostly docker configuration.  
+
+Take the parameters you need, [this is what I wrote](https://github.com/Heixier/inception-of-things/blob/main/p3/scripts/roles/k3d/templates/k3d-config.yml.j2), however you are free to customise yours however you want.  
+
+I would prefer using volume mounts instead of listing each file one by one. I tried it before, and it was incredibly messy. Also, make sure you open the ports you need!  
+It's up to you to decide how many servers and agents you want to run, but you really only need one server (control plane).  
+
+### [![ArgoCD](https://img.shields.io/badge/argocd-installation-grey?style=for-the-badge&logo=argo&logoColor=%23EF7B4D&labelColor=black)](https://github.com/argoproj/argo-helm)
+With the power of Helm, we can easily install ArgoCD server using the official, community-maintained [ArgoCD Helm chart](https://github.com/argoproj/argo-helm).
+
+We have finally reached the easy(?) part: dumping manifests into [/var/lib/rancher/k3s/server/manifests](https://docs.k3s.io/installation/packaged-components). k3s automatically loads any manifests it finds in this directory, so all we need to do is place our manifests in that location 😄  
+
+First, we throw in our ArgoCD [Helm chart](https://docs.k3s.io/add-ons/helm) by using the [argo-cd chart documentation](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd). Keep in mind that values in quotes means everything in the quotes is the name of the key itself.  
+> :warning: It is dangerous to read the ArgoCD Helm Chart docs alone, [take this](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd#setting-the-initial-admin-password-via-argo-cd-application-cr).
+
+Next, we throw in our ArgoCD [Application](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/). Remember to reference the k3s [HelmChart documentation and examples](https://docs.k3s.io/add-ons/helm)!
+
+To keep things consistent, since the alternative we were given is "*creating our own image*", we will use the provided [playground](https://hub.docker.com/r/wil42/playground) on Docker Hub for our Application.  
+
+From here, you can either directly expose the ArgoCD server via a [NodePort service](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport) or, the actual recommended way, route everything through Traefik.  
+Otherwise, you might as well just disable Traefik in k3d config to save resources, not to mention exposing multiple ports instead of letting Traefik not only proxy but load balance for you (if you had more than one replica).
+
+> ❕ Make sure your Docker (k3d) port configuration is correct. You still remember how to `docker ps` right? 
 
 ### [![Optional HTTPS](https://img.shields.io/badge/(optional)%20HTTPS-installation-grey?style=for-the-badge&logo=traefikproxy&logoColor=%2324A1C1&labelColor=black)](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https)
-Configure Ingress just like in p2 for both argocd-server service and our app's service, if you want to use NodePort directly make sure the port (for docker/k3d) was configured earlier in the k3d config file. However, it is strongly recommended to use the load balancer (otherwise you might as well just disable traefik to save performance).  
+You can also automatically redirect all HTTP to HTTPS traffic, just like we did in part 2.  
+Remember that the [Traefik doc](https://doc.traefik.io/traefik-hub/api-gateway/expose/middleware/redirect) is extremely outdated, and you should refer to [Traefik Helm Chart GitHub](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https) instead.  
+As before, don't forget to use [HelmChartConfig](https://docs.k3s.io/add-ons/helm#customizing-packaged-components-with-helmchartconfig) as Traefik is a pre-packaged component.
