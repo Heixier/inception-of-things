@@ -326,5 +326,6 @@ Otherwise, you might as well just disable Traefik in k3d config to save resource
 
 ### [![Optional HTTPS](https://img.shields.io/badge/(optional)%20HTTPS-installation-grey?style=for-the-badge&logo=traefikproxy&logoColor=%2324A1C1&labelColor=black)](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https)
 You can also automatically redirect all HTTP to HTTPS traffic, just like we did in part 2.  
-Remember that the [Traefik doc](https://doc.traefik.io/traefik-hub/api-gateway/expose/middleware/redirect) is extremely outdated, and you should refer to [Traefik Helm Chart GitHub](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https) instead.  
+> :warning: Remember that the [Traefik doc](https://doc.traefik.io/traefik-hub/api-gateway/expose/middleware/redirect) is extremely outdated, and you should refer to [Traefik Helm Chart GitHub](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https) instead.
+
 As before, don't forget to use [HelmChartConfig](https://docs.k3s.io/add-ons/helm#customizing-packaged-components-with-helmchartconfig) as Traefik is a pre-packaged component.
