@@ -49,6 +49,7 @@ The instructions here are compatible with similar Debian versions e.g. trixie, b
 tbd jolai
 
 # Part 2 (k3d apps)
+> Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-provisioned virtual machine.  
 ## Vagrantfile
 This time, we only need one server (control plane) so we can lose the agent node.  
 We will use the same Debian (trixie) Vagrant Box as before.  
@@ -149,6 +150,7 @@ All Kubernetes manifests are declared in-line, using the Ansible [kubernetes.cor
 In the next part, we will switch to using standalone manifests and leverage the automatic manifest deployment feature of k3s.
 
 # Part 3 (ArgoCD in k3d)
+> Swapping Vagrant with k3d, set up ArgoCD to monitor a public repository and automatically update + deploy a simple application.  
 #### Public manifest repository
 This is the public repository ArgoCD will be tracking manifests from:  
 
