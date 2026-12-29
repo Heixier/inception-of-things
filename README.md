@@ -62,7 +62,7 @@ Since we need to create a server node and an agent node, we will require 2 virtu
 ### k3s
 Now that the virtual machines have been set up, we can install [k3s](https://docs.k3s.io/) by referring to the [configuration options](https://docs.k3s.io/installation/configuration), noting the differences between options for the [server](https://docs.k3s.io/cli/server) vs the [agent](https://docs.k3s.io/cli/agent).
 
-# Part 2 (k3d apps)
+# Part 2 (k3s apps)
 > Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-provisioned virtual machine.  
 ## Vagrantfile
 This time, we only need one server (control plane) so we can lose the agent node.  
