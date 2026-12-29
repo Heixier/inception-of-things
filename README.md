@@ -102,7 +102,7 @@ According to the pdf, we need to `"write a script to install all the necessary p
 	<ul>
 		<li>The <b>git</b> package will still need to be manually installed beforehand, as it does not come with current standard Ubuntu installs, and you need a way to get the install script on the system somehow or another.<br></li>
 		<li>You can bring a portable storage device with the script + git install step in order to bootstrap the system, but how do you <i>automatically</i> install such a thing without some kind of mechanical contraption?<br></li>
-		<li>You could also create a VirtualBox image with git pre-installed, that way you can start with git, but at that point you might as well also pre-install the entire project. The only thing stopping you would be some kind of moral boundary or self-imposed principle.<br></li>
+		<li>You could also create a VirtualBox image with git pre-installed, that way you can start with git, but at that point you might as well also pre-install the entire project. The only thing stopping you would be some kind of moral boundary or self-imposed principle whether from you or your evaluator.<br></li>
 		<li>Therefore, the choice for this project is to <b>manually run <code>sudo apt install git</code></b>, because regardless of how you do it, git needs to be installed in order to even clone the repository for the evaluation, meaning git is outside of the project's scope.</li>
 	</ul>
 </details>
