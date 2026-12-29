@@ -39,11 +39,11 @@ The instructions here are compatible with similar Debian versions e.g. trixie, b
 > * It is possible for a container inside a virtual machine inside a virtual machine to crash the host. Monitoring the host, I found one thread (the nested Virtualbox), pegged at 100% load, jumping around physical cores (kernel scheduler).
 >   Perhaps this chaotic heavy workload eventually caused a critical error in the host itself.
 > * In the VirtualBox crash logs, I saw issues related to nested paging, where memory addresses going through two layers of translation to get to the physical layer seem to cause race condition crashes.
-> * I also found issues related to paravirtualisation. While the performance impact of disabling these features on the host Virtualbox machine would be too significant,
->   I found that disabling it for Vagrant's VirtualBox layer noticeably improved stability at the cost of a slower but still acceptable deployment time.
+> * I also found issues related to paravirtualisation (Guru Meditation errors) and disabling it seems to have helped stability at the cost of slower but still acceptable deployment time.
+> * Neither of the above VirtualBox changes were made on the host VirtualBox layer as the performance impact and loss of features made it difficult to use.
 >
 > With these tweaks, the system became more stable than the maximum passing benchmark for our [philo](https://github.com/Heixier/philo) project (another very resource-heavy project), even with active use.
-> However, double nested virtualisation is rarely 100% stable on consumer hardware; even my 13700K at home had similar difficulties, and this project is no exception.   
+> However, double nested virtualisation is rarely 100% stable, especially on consumer hardware; even my 13700K at home had similar difficulties, and this project is no exception.  
 
 # Part 1 (Vagrant k3s cluster)
 tbd jolai
