@@ -75,8 +75,6 @@ Vagrant.configure("2") do |config|
       ansible.tags = ["full"]
       ansible.config_file = "./scripts/ansible.cfg"
     end
-    server.vm.provision "shell",
-      inline: "kubectl get all"
   end
 end
 ```
@@ -97,15 +95,62 @@ Therefore, I went back to Virtualbox and trying to optimise it instead.
 > This means we could not get multi-core performance without this toggle, which slowed our control plane nodes to an absolute crawl as they require at least 2 cores to function properly.
 
 ### Applications
-The three applications chosen were Glance, Excalidraw, and Memos. Vagrantfile is similar to the one in part 1, minus the agent node.  
+These are the three applications we chose after narrowing down our original list, demonstrating performance, functionality, and usefulness.
+<table>
+	<tr>
+		<th>
+			Name
+		</th>
+		<th>
+			Description
+		</th>
+	</tr>
+	<tr>
+		<td>
+			<p>
+				<a href="https://hub.docker.com/layers/glanceapp/glance/latest/"><img height="30" src="https://img.shields.io/badge/glance-black?style=for-the-badge&logo=glance&logoColor=%23D9C38C&labelColor=black"></a>
+			</p>
+		</td>
+		<td>
+			<p>
+				Dashboard with widgets, telemetry, and feeds.
+			</p>	
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<p>
+				<a href="https://hub.docker.com/r/excalidraw/excalidraw"><img height="30" src="https://img.shields.io/badge/excalidraw-black?style=for-the-badge&logo=excalidraw&logoColor=%236965DB&labelColor=black"></a>
+			</p>
+		</td>
+		<td>
+			<p>
+				Whiteboard for drawing and sketching
+			</p>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<p>
+				<a href="https://hub.docker.com/r/neosmemo/memos"><img height="30" src="https://img.shields.io/badge/memos-black?style=for-the-badge&logoColor=%236965DB&labelColor=black"></a>
+			</p>
+		</td>
+		<td>
+			<p>
+				Note-taking app
+			</p>
+		</td>
+	</tr>
+</table>  
 
-As before, Ansible is used for provisioning the Vagrant boxes. All Kubernetes manifests are declared in-line, using the Ansible [kubernetes.core.k8s](https://docs.ansible.com/projects/ansible/latest/collections/kubernetes/core/k8s_module.html) module.  
+As before, Ansible is used for provisioning the Vagrant boxes.  
+All Kubernetes manifests are declared in-line, using the Ansible [kubernetes.core.k8s](https://docs.ansible.com/projects/ansible/latest/collections/kubernetes/core/k8s_module.html) module.  
 
 In the next part, we will switch to using standalone manifests and leverage the automatic manifest deployment feature of k3s.
 
 # Part 3 (ArgoCD in k3d)
-## Public manifest repository
-This is the public repository containing the manifests ArgoCD will be configured to track:  
+#### Public manifest repository
+This is the public repository ArgoCD will be tracking manifests from:  
 
 [![rsiah](https://img.shields.io/badge/github-rsiah-%23007fff?logo=github)](https://github.com/Heixier/rsiah)  
 ## Necessary packages
@@ -195,7 +240,7 @@ sudo apt update
 ```
 While we could run Ansible's `ansible.builtin.shell` module and have Ansible run it as is, when using Ansible, it is [best to use modules whenever available](https://www.reddit.com/r/ansible/comments/11cgq88/should_i_use_builtin_modules_over_commandshell/).  
 
-#### Part 1
+#### First half
 Let's take a look at the first half:
 ```
 1. sudo apt update  
@@ -229,7 +274,7 @@ In order to decide what we need, we should investigate each line to see what we'
 > :bulb: In conclusion, we want to **download a file from a specific url, into a specific location, and ensure it has at least write permissions**.  
 > We find that the Ansible [ansible.builtin.get_url](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/get_url_module.html) module does exactly that. Just remember it for now, we'll get to it later.
 
-#### Part 2
+#### Second half
 So now we have a file on our system, and we know it is a key, but how and where is it used? Let's take a look at the next half:
 ```
 1. sudo tee /etc/apt/sources.list.d/docker.sources <<EOF  
@@ -431,6 +476,6 @@ Otherwise, you might as well just disable Traefik in k3d config to save resource
 
 ### [![Optional HTTPS](https://img.shields.io/badge/(optional)%20HTTPS-installation-grey?style=for-the-badge&logo=traefikproxy&logoColor=%2324A1C1&labelColor=black)](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https)
 You can also automatically redirect all HTTP to HTTPS traffic, just like we did in part 2.  
-> :warning: Remember that the [Traefik doc](https://doc.traefik.io/traefik-hub/api-gateway/expose/middleware/redirect) is extremely outdated, and you should refer to [Traefik Helm Chart GitHub](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https) instead.
+> :warning: The [Traefik doc](https://doc.traefik.io/traefik-hub/api-gateway/expose/middleware/redirect) is extremely outdated, and you should refer to [Traefik Helm Chart GitHub](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md#redirect-permanently-traffic-from-http-to-https) instead.
 
-As before, don't forget to use [HelmChartConfig](https://docs.k3s.io/add-ons/helm#customizing-packaged-components-with-helmchartconfig) as Traefik is a pre-packaged component.
+Don't forget to use [HelmChartConfig](https://docs.k3s.io/add-ons/helm#customizing-packaged-components-with-helmchartconfig) as Traefik is a pre-packaged component.
