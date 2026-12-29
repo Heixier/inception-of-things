@@ -1,14 +1,14 @@
 # Introduction
-**This whole project is run inside a virtual machine, creating a nested virtualisation environment with its own unique challenges.**  
+**This whole project is run inside a virtual machine, creating double-nested virtualisation environments with their own unique challenges.**  
 
-It is centred around Kubernetes (k3s), containerisation, and virtualisation.  
-There are three separate goals to achieve in this project:  
+It is centred around [Kubernetes](https://kubernetes.io/) ([k3s](https://k3s.io/)), [containerisation](https://www.docker.com/), and [virtualisation](https://www.virtualbox.org/).  
+There are three separate goals in this project:  
 ## Goals
 ### **Part 1:** 
-> Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-configured virtual machines for each node.
+> Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-provisioned virtual machines for each node.
 
 ### **Part 2:**  
-> Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-configured virtual machine.  
+> Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-provisioned virtual machine.  
 
 ### **Part 3:**  
 > Swapping Vagrant with k3d, set up ArgoCD to monitor a public repository and automatically update + deploy a simple application.  
@@ -28,21 +28,21 @@ The instructions here are compatible with similar Debian versions e.g. trixie, b
 > We encountered persistent crawling and crashing issues on our Ubuntu 22 host with a 20-thread Intel 12700 CPU and 16 GB of RAM especially for part 2.
 > 
 > One of the main reasons is because we were trying to run actual web applications found on (https://selfh.st/apps/).  
-> While most people were already encountering performance bottlenecks when deploying static nginx + index.html pages for all three applications,
-> we wanted to deploy things we might enjoy and actually use one day.
+> While most people were already encountering performance bottlenecks even when deploying static nginx + index.html pages for all three applications,
+> we wanted to deploy "real" applications we might enjoy and actually use one day. In fact, you might see [Glance](https://github.com/glanceapp/glance) show up in [my homelab](https://github.com/Heixier/lab) one day 😏.
 > 
 > Therefore, we decided to challenge ourselves.
 >
 > Here is what we found:    
 > 
 > * Allocating too much memory to Virtualbox can increase the risk of crashing, as with too many cores.
-> * It is possible for a container inside a virtual machine inside a virtual machine to crash the host. Monitoring the host, I found one thread (the nested Virtualbox), pegged at 100% load, jumping around physical cores (kernel scheduler).
+> * It is possible for a container inside a virtual machine inside a virtual machine to crash the host. Monitoring the host, I found one thread (from its nested VirtualBox instance), pegged at 100% load, jumping around physical cores (kernel scheduler).
 >   Perhaps this chaotic heavy workload eventually caused a critical error in the host itself.
 > * In the VirtualBox crash logs, I saw issues related to nested paging, where memory addresses going through two layers of translation to get to the physical layer seem to cause race condition crashes.
 > * I also found issues related to paravirtualisation (Guru Meditation errors) and disabling it seems to have helped stability at the cost of slower but still acceptable deployment time.
 > * Neither of the above VirtualBox changes were made on the host VirtualBox layer as the performance impact and loss of features made it difficult to use.
 >
-> With these tweaks, the system became more stable than the maximum passing benchmark for our [philo](https://github.com/Heixier/philo) project (another very resource-heavy project), even with active use.
+> With these tweaks, the system became more stable than the maximum passing benchmark for our [dining philosophers](https://github.com/Heixier/philo) project (another very resource-heavy project), even with active use.
 > However, double nested virtualisation is rarely 100% stable, especially on consumer hardware; even my 13700K at home had similar difficulties, and this project is no exception.  
 
 # Part 1 (Vagrant k3s cluster)
@@ -80,8 +80,23 @@ Vagrant.configure("2") do |config|
   end
 end
 ```
-We found it useful to increase the default boot timeout setting. Running Vagrant inside our Virtualbox environment reduced download and deploy speeds for the virtual environment, which caused timeouts. 
+### Configuration
+#### Boot timing
+I found it necessary to increase the default boot timeout setting. Running Vagrant inside our Virtualbox environment reduced download and deploy speeds for the virtual environment, which was causing timeouts.
+#### SSH port
+Changing the SSH port is just for fun, I like the number 4242 when doing 42 projects. 42 is a nice number. 
+#### Provider
+Initially, I tried tried libvirt to see if it would eliminate the issues we encountered with Virtualbox. However, instead, I encountered even more significant performance issues (also required a [separate install](https://github.com/vagrant-libvirt/vagrant-libvirt)).  
 
+Therefore, I went back to Virtualbox and trying to optimise it instead. 
+
+> :bulb: The most significant setting here is the ``--ioapic`` toggle.
+>   
+> It came disabled in the Debian Box we chose (the project requires us to use the latest available at the time, and the [Vagrant Registry is being deprecated](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol), so we didn't have many options left at the time of wriitng).
+> 
+> This means we could not get multi-core performance without this toggle, which slowed our control plane nodes to an absolute crawl as they require at least 2 cores to function properly.
+
+### Applications
 The three applications chosen were Glance, Excalidraw, and Memos. Vagrantfile is similar to the one in part 1, minus the agent node.  
 
 As before, Ansible is used for provisioning the Vagrant boxes. All Kubernetes manifests are declared in-line, using the Ansible [kubernetes.core.k8s](https://docs.ansible.com/projects/ansible/latest/collections/kubernetes/core/k8s_module.html) module.  
