@@ -398,7 +398,7 @@ I would prefer using volume mounts instead of listing each file one by one. I tr
 It's up to you to decide how many servers and agents you want to run, but you really only need one server (control plane).  
 
 ### [![ArgoCD](https://img.shields.io/badge/argocd-installation-grey?style=for-the-badge&logo=argo&logoColor=%23EF7B4D&labelColor=black)](https://github.com/argoproj/argo-helm)
-With the power of Helm, we can easily install ArgoCD server using the official, community-maintained [ArgoCD Helm chart](https://github.com/argoproj/argo-helm).
+With the power of [Helm](https://docs.k3s.io/add-ons/helm), we can easily install ArgoCD server using the official, community-maintained [ArgoCD Helm chart](https://github.com/argoproj/argo-helm).
 
 We have finally reached the easy(?) part: dumping manifests into [/var/lib/rancher/k3s/server/manifests](https://docs.k3s.io/installation/packaged-components). k3s automatically loads any manifests it finds in this directory, so all we need to do is place our manifests in that location 😄  
 
