@@ -1,17 +1,87 @@
 # Introduction
-This is a project centred around Kubernetes (k3s), containerisation, and virtualisation. It includes nested virtualisation, containerisation, and GitOps. It is broken down into three parts:
-> **Part 1:** Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-configured virtual machines for each node.
-> 
-> **Part 2:** Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-configured virtual machine.
-> 
-> **Part 3:** Use k3d instead of Vagrant this time and set up ArgoCD to monitor a public repository and automatically update + deploy the simple, provided application inside.
+**This whole project is run inside a virtual machine, creating a nested virtualisation environment with its own unique challenges.**  
 
-**Note:** in line with standard devops tools, we will use Ansible wherever possible for provisioning and its declarative, idempotent nature.
+It is centred around Kubernetes (k3s), containerisation, and virtualisation.  
+There are three separate goals to achieve in this project:  
+## Goals
+### **Part 1:** 
+> Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-configured virtual machines for each node.
+
+### **Part 2:**  
+> Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-configured virtual machine.  
+
+### **Part 3:**  
+> Swapping Vagrant with k3d, set up ArgoCD to monitor a public repository and automatically update + deploy a simple application.  
+
+### Tools
+There are no tool restrictions in this project.  
+
+#### Provisioning
+[Ansible](https://github.com/ansible/ansible) was chosen for its idempotent, declarative, and minimal learning curve (provided sufficient fundamental knowledge).  
+
+#### Virtualisation
+Our primary virtual machine layer runs [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) (via Virtualbox).  
+
+The instructions here are compatible with similar Debian versions e.g. trixie, but not other distributions like CentOS, Arch, Rocky, Alpine, etc.
+
+> ⚠️ When doing this project, you may encounter significant performance issues depending on your campus setup.  
+> We encountered persistent crawling and crashing issues on our Ubuntu 22 host with a 20-thread Intel 12700 CPU and 16 GB of RAM especially for part 2.
+> 
+> One of the main reasons is because we were trying to run actual web applications found on (https://selfh.st/apps/).  
+> While most people were already encountering performance bottlenecks when deploying static nginx + index.html pages for all three applications,
+> we wanted to deploy things we might enjoy and actually use one day.
+> 
+> Therefore, we decided to challenge ourselves.
+>
+> Here is what we found:    
+> 
+> * Allocating too much memory to Virtualbox can increase the risk of crashing, as with too many cores.
+> * It is possible for a container inside a virtual machine inside a virtual machine to crash the host. Monitoring the host, I found one thread (the nested Virtualbox), pegged at 100% load, jumping around physical cores (kernel scheduler).
+>   Perhaps this chaotic heavy workload eventually caused a critical error in the host itself.
+> * In the VirtualBox crash logs, I saw issues related to nested paging, where memory addresses going through two layers of translation to get to the physical layer seem to cause race condition crashes.
+> * I also found issues related to paravirtualisation. While the performance impact of disabling these features on the host Virtualbox machine would be too significant,
+>   I found that disabling it for Vagrant's VirtualBox layer noticeably improved stability at the cost of a slower but still acceptable deployment time.
+>
+> With these tweaks, the system became more stable than the maximum passing benchmark for our [philo](https://github.com/Heixier/philo) project (another very resource-heavy project), even with active use.
+> However, double nested virtualisation is rarely 100% stable on consumer hardware; even my 13700K at home had similar difficulties, and this project is no exception.   
 
 # Part 1 (Vagrant k3s cluster)
 tbd jolai
 
 # Part 2 (k3d apps)
+## Vagrantfile
+This time, we only need one server (control plane) so we can lose the agent node.  
+We will use the same Debian (trixie) Vagrant Box as before.  
+
+```
+Vagrant.configure("2") do |config|
+  config.vm.box = "cloud-image/debian-13"
+  config.vm.boot_timeout = 500
+  
+  config.vm.define "rsiahS" do |server|
+    server.vm.hostname = "rsiahS"
+    server.vm.network "private_network", ip: "192.168.56.110"
+    server.vm.network "forwarded_port", guest: 22, host: 4242
+    server.vm.provider "virtualbox" do |v|
+      v.name = "rsiahS"
+      v.cpus = 2
+      v.memory = 4096
+      v.customize ["modifyvm", :id, "--ioapic", "on"]
+      v.customize ["modifyvm", :id, "--nestedpaging", "off"]
+      v.customize ["modifyvm", :id, "--paravirtprovider", "none"]
+    end
+    server.vm.provision "ansible" do |ansible|
+      ansible.playbook = "./scripts/site.yml"
+      ansible.tags = ["full"]
+      ansible.config_file = "./scripts/ansible.cfg"
+    end
+    server.vm.provision "shell",
+      inline: "kubectl get all"
+  end
+end
+```
+We found it useful to increase the default boot timeout setting. Running Vagrant inside our Virtualbox environment reduced download and deploy speeds for the virtual environment, which caused timeouts. 
+
 The three applications chosen were Glance, Excalidraw, and Memos. Vagrantfile is similar to the one in part 1, minus the agent node.  
 
 As before, Ansible is used for provisioning the Vagrant boxes. All Kubernetes manifests are declared in-line, using the Ansible [kubernetes.core.k8s](https://docs.ansible.com/projects/ansible/latest/collections/kubernetes/core/k8s_module.html) module.  
@@ -22,9 +92,7 @@ In the next part, we will switch to using standalone manifests and leverage the 
 ## Public manifest repository
 This is the public repository containing the manifests ArgoCD will be configured to track:  
 
-[![rsiah](https://img.shields.io/badge/github-rsiah-%23007fff?logo=github)](https://github.com/Heixier/rsiah)
-
-> :grey_exclamation: This project was done inside an [Ubuntu 26.10](https://releases.ubuntu.com/stonking/) virtual machine (VirtualBox). It is compatible with similar Debian versions e.g. trixie, but not other distributions like CentOS, Arch, Rocky, Alpine, etc.
+[![rsiah](https://img.shields.io/badge/github-rsiah-%23007fff?logo=github)](https://github.com/Heixier/rsiah)  
 ## Necessary packages
 
 According to the pdf, we need to `"write a script to install all the necessary packages and tools during your defense"`.  
