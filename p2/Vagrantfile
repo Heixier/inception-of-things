@@ -7,13 +7,13 @@
 # you're doing.
 Vagrant.configure("2") do |config|
   config.vm.box = "cloud-image/debian-13"
-  config.vm.box_url = "https://rzsiah.com/vagrant/cloud-image-debian-13-virtualbox-amd64"
+  config.vm.box_url = "https://alchemy-solutions.github.io/vagrant-cloud-images/boxes/debian-13.json"
   config.vm.boot_timeout = 500
   
   config.vm.define "rsiahS" do |server|
     server.vm.hostname = "rsiahS"
     server.vm.network "private_network", ip: "192.168.56.110"
-    server.vm.network "forwarded_port", guest: 22, host: 4242
+    server.vm.network "forwarded_port", guest: 22, host: 4242, id: "ssh"
     server.vm.provider "virtualbox" do |v|
       v.name = "rsiahS"
       v.cpus = 2
