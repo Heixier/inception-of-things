@@ -46,7 +46,21 @@ The instructions here are compatible with similar Debian versions e.g. trixie, b
 > However, double nested virtualisation is rarely 100% stable, especially on consumer hardware; even my 13700K at home had similar difficulties, and this project is no exception.  
 
 # Part 1 (Vagrant k3s cluster)
-tbd jolai
+> Create a two-node K3s cluster consisting of one control plane node and one agent node, using Vagrant-provisioned virtual machines for each node.
+
+## Vagrant
+To get started with Vagrant to create virtual machines, we will need to [install](https://developer.hashicorp.com/vagrant/tutorials/get-started/install) it, as well as a [virtualisation provider](https://developer.hashicorp.com/vagrant/docs/providers) of choice. For us, we have chosen to use VirtualBox.
+
+## Configuration
+In order to specify how the virtual machine should be configured, we can either use [CLI commands](https://developer.hashicorp.com/vagrant/docs/cli) or do it declaratively using a [vagrantfile](https://developer.hashicorp.com/vagrant/docs/vagrantfile).
+
+### Vagrantfile 
+A vagrantfile is preferred for clarity and reproducibility of set up options. Some things that we will need to specify are the [boxes](https://developer.hashicorp.com/vagrant/docs/boxes), [network](https://developer.hashicorp.com/vagrant/docs/networking), [virtualisation provider](https://developer.hashicorp.com/vagrant/docs/providers), and further configuration options using [provisioning](https://developer.hashicorp.com/vagrant/docs/provisioning).
+For this project, we have chosen to use [Ansible](https://developer.hashicorp.com/vagrant/docs/provisioning/ansible) for provisioning.
+Since we need to create a server node and an agent node, we will require 2 virtual machines with 1 vagrantfile, referring to [this](https://developer.hashicorp.com/vagrant/docs/multi-machine).
+
+### k3s
+Now that the virtual machines have been set up, we can install [k3s](https://docs.k3s.io/) by referring to the [configuration options](https://docs.k3s.io/installation/configuration), noting the differences between options for the [server](https://docs.k3s.io/cli/server) vs the [agent](https://docs.k3s.io/cli/agent).
 
 # Part 2 (k3d apps)
 > Run any 3 different web applications on a single k3s control plane node, inside a Vagrant-provisioned virtual machine.  
@@ -71,7 +85,7 @@ Vagrant.configure("2") do |config|
       v.customize ["modifyvm", :id, "--nestedpaging", "off"]
       v.customize ["modifyvm", :id, "--paravirtprovider", "none"]
     end
-    server.vm.provision "ansible" do |ansible|
+    server.vm.provision "ansible" do https://docs.k3s.io/cli/agent|ansible|
       ansible.playbook = "./scripts/site.yml"
       ansible.tags = ["full"]
       ansible.config_file = "./scripts/ansible.cfg"
@@ -80,7 +94,7 @@ Vagrant.configure("2") do |config|
 end
 ```
 ### Configuration
-#### Boot timing
+#### Boot timeout
 I found it necessary to increase the default boot timeout setting. Running Vagrant inside our Virtualbox environment reduced download and deploy speeds for the virtual environment, which was causing timeouts.
 #### SSH port
 Changing the SSH port is just for fun, I like the number 4242 when doing 42 projects. 42 is a nice number. 
